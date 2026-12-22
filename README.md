@@ -17,7 +17,7 @@ Unzip the [download](https://github.com/Hepper85/aircraft-range-map/archive/refs
 1. **Pick a departure.** Click the globe or search by city, airport, ICAO or IATA code, or coordinates.
 2. **Choose an aircraft.** Adjust the available load and cruise settings. On a phone, open **Settings** first.
 3. **Compare ranges.** The solid outline belongs to the first aircraft. Long dashes show the second aircraft’s range. The smaller time rings apply to the first aircraft.
-4. **Plan a route.** Select **Plan route** and enter a destination. With Esbjerg as the departure, try `EKEB ABINO ODDON EKCH` and press Enter to fly via two waypoints to Copenhagen.
+4. **Plan a route.** Select **Plan route** and enter a destination or paste `EKEB ABINO ODDON EKCH` and press Enter. [Open this route on the map](https://hepper85.github.io/aircraft-range-map/?route=EKEB+ABINO+ODDON+EKCH) to see both waypoints between Esbjerg and Copenhagen.
 
 ## Route planner
 

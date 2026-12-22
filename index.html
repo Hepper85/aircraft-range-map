@@ -1353,7 +1353,7 @@ noscript{position:fixed;inset:0;background:#fff;text-align:center;padding-top:40
  <p>Choose an airport, city or point on the map as your departure. Search by name, ICAO or IATA code, or coordinates such as <b>55.526, 8.553</b>. Drag to move the map. Zoom with the mouse wheel, two fingers or the + and − buttons.</p>
   <p>Select <b>Plan route</b> and choose a destination. Click the map to change it. Use <b>Add stop</b> to insert a landing before the destination. Open the leg count to change, reorder or remove points. The swap button reverses the whole route.</p>
   <h3>Waypoints and navaids</h3>
-  <p>With Esbjerg selected, paste <b>EKEB MIKRO ANESI EGLL</b> into <b>Plan route</b>. Alternatively, choose London first, then use <b>Add waypoint</b> to enter <b>MIKRO ANESI</b>. A waypoint is a flyover: it changes the route without resetting range or adding a landing. The itinerary shows distance, initial true course (°T) and flight time between points.</p>
+  <p>Paste <b>EKEB MIKRO ANESI EGLL</b> into <b>Plan route</b>. Alternatively, choose London first, then use <b>Add waypoint</b> to enter <b>MIKRO ANESI</b>. A waypoint is a flyover: it changes the route without resetting range or adding a landing. The itinerary shows distance, initial true course (°T) and flight time between points.</p>
   <p>Coverage is partial. Check the position for reused codes. If a sequence contains an unknown or ambiguous code, nothing is added. Enter individual coordinates such as <b>55.40, 8.20</b>, optionally preceded by a name like <b>WP1</b>, for a custom waypoint.</p>
   <p>Drag a route line to insert a flyover or drag a turquoise diamond to move it. Zoom in and enable <b>Waypoints &amp; navaids</b> in the globe menu for clickable labels. These also appear when choosing a waypoint on the map. Only a selection is shown to avoid clutter.</p>
   <p>The summary shows total distance and approximate airborne time, excluding ground time. The rings stay centered on the first departure. <b>Fit route</b> shows the full itinerary; the crosshair centers on the departure.</p>
@@ -2436,7 +2436,7 @@ function fixLookup(raw){
  if(!codes.length)return [];
  return resolveSequence(codes,from);
 }
-function resolveSequence(codes,from,destination=null){
+function resolveSequence(codes,from,destination=null,origin=state.origin){
  const places=[],missing=[],ambiguous=[];
  if(codes.length>50){fixNotice="Enter up to 50 waypoints at a time.";return []}
  for(const code of codes){
@@ -2450,22 +2450,26 @@ function resolveSequence(codes,from,destination=null){
              ambiguous.length?"Multiple matches: "+ambiguous.join(", ")+". Add separately to choose a location.":""].filter(Boolean).join(" ");
   return [];
  }
- const name=destination?[state.origin.code,...codes,destination.code].join(" → "):codes.join(" → ");
- return [{type:"sequence",name,detail:"Add "+places.length+" flyover"+(places.length===1?"":"s")+(destination?" to "+destination.name:" in order"),places,destination}];
+ const name=destination?[origin.code,...codes,destination.code].join(" → "):codes.join(" → ");
+ return [{type:"sequence",name,detail:"Add "+places.length+" flyover"+(places.length===1?"":"s")+(destination?" to "+destination.name:" in order"),places,destination,origin}];
+}
+function waypointRoute(raw){
+ const codes=raw.trim().toUpperCase().split(/[\s,→]+/);
+ if(codes.length<3||!portIndex.has(codes[0]))return null;
+ const start=portIndex.get(codes.shift()),end=codes.pop(),index=portIndex.get(end);
+ if(index===undefined||!airportAllowed(index)||!airportAllowed(start)){
+  fixNotice=index===undefined?"Unknown destination: "+end:"Departure or destination outside runway filters.";
+  return [];
+ }
+ const origin=port(start);
+ return resolveSequence(codes,origin.point,port(index),origin);
 }
 function lookup(raw){
  fixNotice="";
  if(searchFor?.startsWith("fix:"))return fixLookup(raw);
- if(searchFor==="dest"&&!state.dest&&state.origin.code){
-  const codes=raw.trim().toUpperCase().split(/[\s,→]+/);
-  if(codes.length>=3&&codes[0]===state.origin.code){
-   const end=codes.pop(),index=portIndex.get(end);
-   if(index===undefined||!airportAllowed(index)){
-    fixNotice=index===undefined?"Unknown destination: "+end:"Destination outside runway filters: "+end;
-    return [];
-   }
-   return resolveSequence(codes.slice(1),state.origin.point,port(index));
-  }
+ if(searchFor==="dest"&&!state.dest){
+  const route=waypointRoute(raw);
+  if(route)return route;
  }
  const q=norm(raw),coord=parseCoordinate(raw);
  if(coord)return [coord];
@@ -2548,7 +2552,7 @@ function openSearch(field){
  query.value="";query.setAttribute("aria-label",field==="origin"?"Search for a departure":field==="dest"?"Search for a destination":"Search for a stop");
  query.placeholder=field.startsWith("stop:")?"Add or change a stop":filtering()?"Airport name or code":"City, airport, code or coordinates";
  if(fix){query.placeholder="Waypoint codes or coordinates";query.setAttribute("aria-label","Waypoint codes or coordinates")}
- else if(field==="dest"&&!state.dest)query.placeholder="Destination or route from "+(state.origin.code||"departure");
+ else if(field==="dest"&&!state.dest)query.placeholder="Destination or route with waypoints";
  fillChoices();query.focus({preventScroll:true});drawLater(false);
 }
 function closeSearch(){
@@ -2560,7 +2564,7 @@ function choose(place,field,fromMap=false){
  if(!field)return;
  pickField=null;hide("toast",true);text("coord","");fuelMessage="";
  if(field==="dest"&&place.destination){
-  state.stops=place.places;state.dest=place.destination;state.measure=true;
+  state.origin=place.origin;state.stops=place.places;state.dest=place.destination;state.measure=true;
   closeSearch();expandTrip(true);fitRoute();return;
  }
  if(field.startsWith("stop:")||field.startsWith("fix:")){
@@ -3421,6 +3425,17 @@ document.addEventListener("keydown",e=>{
 });
 renderPanel();
 resizeMap();
+const linkedRoute=new URLSearchParams(location.search).get("route");
+if(linkedRoute){
+ const route=waypointRoute(linkedRoute)?.[0];
+ if(route){
+  el("fixLayer").checked=true;
+  choose(route,"dest");
+ }else{
+  el("measure").click();
+  el("query").value=linkedRoute;fillChoices();
+ }
+}
 const mapSizeObserver=new ResizeObserver(resizeMap);
 mapSizeObserver.observe(el("map"));mapSizeObserver.observe(el("trip"));
 window.addEventListener("resize",resizeMap);
