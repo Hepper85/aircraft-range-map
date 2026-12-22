@@ -630,6 +630,8 @@ noscript{position:fixed;inset:0;background:#fff;text-align:center;padding-top:40
 #mapOptions .layers{border-top:1px solid var(--st);margin-top:7px;padding-top:5px}
 #mapOptions label{display:flex;align-items:center;gap:11px;padding:8px 10px;cursor:pointer}
 #mapOptions input{margin:0;width:15px;height:15px;accent-color:#2076ec}
+#mapOptions select{margin-left:auto;padding:5px;border:1px solid var(--st);border-radius:6px;font:inherit;color:inherit;background:var(--hover);cursor:pointer}
+#mapOptions select option{background:white;color:#132740}
 #mapOptions p{font-size:11px;line-height:1.45;padding:5px 10px}
 #mapOptions button:focus-visible{outline-offset:-2px}
 @media(max-height:460px){#mapOptions{top:var(--edge);max-height:calc(100% - 2 * var(--edge))}#tools{max-height:calc(100% - 2 * var(--edge));overflow-y:auto;scrollbar-width:none}#tools>*{flex-shrink:0}}
@@ -1336,6 +1338,7 @@ noscript{position:fixed;inset:0;background:#fff;text-align:center;padding-top:40
    <label><input id="reliefLayer" type="checkbox" checked>Shaded relief</label>
    <label><input id="gridLayer" type="checkbox">Coordinate grid</label>
    <label><input id="fixLayer" type="checkbox">Waypoints &amp; navaids</label>
+   <label>Waypoint density<select id="fixDensity"><option value="1.5">Low</option><option value="1" selected>Normal</option><option value="0.65">High</option></select></label>
    <label><input id="routeFixLayer" type="checkbox" checked>Route waypoint markers</label>
    <p>Zoom in for more identifiers. Select one to add it to an active route.</p>
   </div>
@@ -1369,7 +1372,7 @@ noscript{position:fixed;inset:0;background:#fff;text-align:center;padding-top:40
   <h3>Waypoints and navaids</h3>
   <p>Paste <b>EKEB MIKRO ANESI EGLL</b> into <b>Plan route</b>. Alternatively, choose London first, then use <b>Add waypoint</b> to enter <b>MIKRO ANESI</b>. A waypoint is a flyover: it changes the route without resetting range or adding a landing. The itinerary shows distance, initial true course (°T) and flight time between points.</p>
   <p>All 5,411 positions in the EU Free Route Airspace (FRA) check matched by identifier within 1 NM of the November 26, 2026 list. This covers a subset of IFR points. Check the position for reused codes. If a sequence contains an unknown or ambiguous code, nothing is added. Enter individual coordinates such as <b>55.40, 8.20</b>, optionally preceded by a name like <b>WP1</b>, for a custom waypoint.</p>
-  <p>Use <b>Waypoints</b> at the bottom of the map to show or hide nearby fixes and navaids. Zoom in for more labels. Drag a route line to insert a flyover or drag a turquoise diamond to move it. To hide the diamonds and their labels separately, turn off <b>Route waypoint markers</b> in the globe menu. Both switches leave the route and its calculations intact.</p>
+  <p>Use <b>Waypoints</b> at the bottom of the map to show or hide nearby fixes and navaids. Adjust <b>Waypoint density</b> in the globe menu or zoom in to see more labels. Drag a route line to insert a flyover or drag a turquoise diamond to move it. To hide the diamonds and their labels separately, turn off <b>Route waypoint markers</b> in the globe menu. These display settings leave the route and its calculations intact.</p>
   <p>The summary shows total distance and approximate airborne time, excluding ground time. The rings stay centered on the first departure. <b>Fit route</b> shows the full itinerary; the crosshair centers on the departure.</p>
   <h3>Trip type and extra fuel reserve</h3>
   <p><b>One way</b> checks each leg separately, assuming refueling at each stop. Red dashes mark legs that exceed the available range.</p>
@@ -2364,6 +2367,7 @@ el("about").addEventListener("click",e=>{if(e.target===el("about"))el("about").c
 function reset(){
  preferred="globe";
  setWaypointVisibility(null);
+ el("fixDensity").value="1";
  el("routeFixLayer").checked=true;
  closeSearch();Object.assign(state,{compare:false,rival:null,cjmode:"HSC",tbmProfile:0,phRates:{},crew:1,pax:0,cargo:0,profile:"LongRange",unit:"nm",rings:true,origin:home(),measure:false,dest:null,stops:[],roundTrip:false,reserveMinutes:0});
  filterReturn=null;applyFilters({ft:0,surface:"",unit:"ft"});expandTrip(false);
@@ -2732,6 +2736,7 @@ function syncWaypointSwitch(){
 }
 el("waypoints").onclick=()=>setWaypointVisibility(!el("fixLayer").checked);
 el("fixLayer").onchange=e=>setWaypointVisibility(e.target.checked);
+el("fixDensity").onchange=()=>setWaypointVisibility(true);
 el("routeFixLayer").onchange=()=>drawLater(false);
 function centerAt(point){view.rotate=[-point[0],-point[1],0]}
 function fitOrigin(keep=false){
@@ -3175,25 +3180,25 @@ let fixHits=[],routeSegments=[],bend=null;
 function drawFixes(){
  if(waypointVisibility===null)syncWaypointSwitch();
  if(view.busy||!el("fixLayer").checked)return;
- const overview=view.scale<950;
- const limit=overview?(small()?8:18):(small()?24:64),rows=fixes(),near=[];
- const delta=view.clip*deg;
- // At globe scale sample the index and space labels farther apart.
- for(let i=0;i<rows.length;i+=overview?12:1){
+ const rows=fixes(),delta=view.clip*deg,candidates=[];
+ // Only nearby labels compete for space. The spacing shrinks as we zoom in.
+ const gap=clamp(2450/Math.sqrt(view.scale),20,120)*Number(el("fixDensity").value);
+ const step=view.scale<950?12:1;
+ for(let i=0;i<rows.length;i+=step){
   const row=rows[i];
   if(Math.abs(row[2]-view.center[1])>delta)continue;
   const q=projected([row[1],row[2]]);
   if(!q||q[0]<10||q[0]>view.w-10||q[1]<10||q[1]>view.h-10)continue;
-  near.push({row,q,d:Math.hypot(q[0]-view.x,q[1]-view.y)});
+  // Mix the alphabetical index for a stable priority independent of map centre.
+  candidates.push({row,x:q[0],y:q[1],rank:Math.imul(i,0x9e3779b1)});
  }
  pen.font=font(11,650);pen.textAlign="left";pen.textBaseline="middle";
  const color=state.light?"#006268":"#79f5e5";
- for(const {row,q:[x,y]} of near.sort((a,b)=>a.d-b.d)){
-  if(fixHits.length>=limit)break;
+ for(const {row,x,y} of candidates.sort((a,b)=>a.rank-b.rank)){
+  if(fixHits.some(h=>Math.abs(x-h.x)<gap*1.65&&Math.abs(y-h.y)<gap))continue;
+  if(state.stops.some(p=>p.flyover&&p.code===row[0]&&p.point[0]===row[1]&&p.point[1]===row[2]))continue;
   const width=pen.measureText(row[0]).width+14;
   if(!free(x-6,y-9,width+6,18))continue;
-  if(state.stops.some(p=>p.flyover&&p.code===row[0]&&p.point[0]===row[1]&&p.point[1]===row[2]))continue;
-  if(overview&&fixHits.some(h=>Math.hypot(x-h.x,y-h.y)<86))continue;
   pen.beginPath();pen.moveTo(x,y-4);pen.lineTo(x-4,y+3);pen.lineTo(x+4,y+3);pen.closePath();
   pen.fillStyle=paint.timeBG;pen.fill();pen.lineWidth=1.5;pen.strokeStyle=color;pen.stroke();
   pen.lineWidth=3;pen.strokeStyle=paint.halo;pen.strokeText(row[0],x+7,y);
@@ -3269,7 +3274,7 @@ function drawOverlay(){
  if(state.rings&&ringPx>18){
   for(let i=step;i<=n;i+=step)ringTag(i*gap,i+" h",false);
  }
- drawFixes();drawPlaces();
+ drawPlaces();drawFixes();
  geography();pen.restore();
  el("zin").disabled=view.scale>=maxScale()-.1;
  el("zout").disabled=view.scale<=minScale()+.1;

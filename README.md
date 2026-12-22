@@ -24,7 +24,7 @@ Unzip the [download](https://github.com/Hepper85/aircraft-range-map/archive/refs
 ### Waypoints and landings
 
 - **Add waypoint** inserts a flyover before the destination. Enter a waypoint or navaid identifier, multiple codes such as `ABINO ODDON`, or a custom position such as `WP1 55.40, 8.20`. Flyovers do not reset range. When a code has several matches, check the positions and select one. A sequence with missing or ambiguous codes is rejected as a whole.
-- **Waypoints** at the bottom of the map shows or hides nearby fixes and navaids. Zoom in for more labels. **Choose on map** temporarily shows fixes unless you have set the switch yourself. To hide the turquoise markers and labels on your planned route, uncheck **Route waypoint markers** in the globe menu. Visibility changes leave the route, distance and fuel calculations intact.
+- **Waypoints** at the bottom of the map shows or hides fixes and navaids across the visible map. In the globe menu, set **Waypoint density** to **Low**, **Normal** or **High**. Zoom in to separate crowded labels. **Choose on map** temporarily shows fixes unless you have set the switch yourself. To hide the turquoise markers and labels on your planned route, uncheck **Route waypoint markers** in the globe menu. Visibility changes leave the route, distance and fuel calculations intact.
 - **Drag a route line** to insert a waypoint. Drag a turquoise diamond to move it. Dropping on a named fix uses its position; dropping elsewhere creates a custom coordinate.
 - **Add stop** inserts a landing. Open the leg count to edit, reorder or remove points. Each segment shows its distance, initial true course (°T) and estimated flight time. An entire flight between landings counts as one leg.
 
