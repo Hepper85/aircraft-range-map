@@ -116,22 +116,25 @@ footer p{flex-basis:100%;font-size:11.2px;color:#62738b;line-height:1.5;margin-t
 #pickMap svg{width:18px;height:18px}
 #hint{width:fit-content;font-size:12px;color:var(--fg);background:var(--ui);border:1px solid var(--st);border-radius:8px;margin-top:10px;padding:9px 12px}
 .mapBtns{position:absolute;right:var(--edge);top:var(--edge);display:flex;flex-direction:column;gap:10px;color:var(--fg);z-index:2}
-.mapBtns>button,.stack,#rings,#route,#toast{background:var(--ui);border:1px solid var(--st);box-shadow:0 3px 10px #020b1717;border-radius:11px}
+.mapBtns>button,.stack,#mapFooter button,#route,#toast{background:var(--ui);border:1px solid var(--st);box-shadow:0 3px 10px #020b1717;border-radius:11px}
 .mapBtns button{width:var(--btn);height:var(--btn)}
 .mapBtns button svg{width:20px;height:20px;stroke-width:1.85}
-.mapBtns button:hover,#rings:hover{background:var(--hover)}
+.mapBtns button:hover,#mapFooter button:hover{background:var(--hover)}
 .mapBtns .stack{display:flex;flex-direction:column;overflow:hidden}
 .stack button{width:calc(var(--btn) - 2px);height:calc(var(--btn) - 1px)}
 .stack button+button{border-top:1px solid var(--st)}
 #north{border-radius:50%;height:var(--btn);margin-bottom:8px;align-self:center}
 #north svg{width:29px;height:31px}
-#mapFooter{position:absolute;bottom:var(--edge);left:var(--edge);right:var(--edge);display:flex;align-items:center;color:var(--fg);gap:20px;pointer-events:none}
-#rings{height:40px;padding:0 13px 0 12px;font-size:12px;font-weight:540;gap:8px;pointer-events:auto}
-#rings svg{width:18px;height:18px;color:var(--accent)}
-#rings i{height:16px;width:28px;border-radius:20px;background:#71869b;position:relative;margin-left:4px}
-#rings i:after{content:"";background:white;position:absolute;top:3px;left:3px;width:10px;height:10px;border-radius:50%;transition:transform .2s}
-#rings[aria-checked=true] i{background:#247cf1}
-#rings[aria-checked=true] i:after{transform:translateX(12px)}
+#mapFooter{position:absolute;bottom:var(--edge);left:var(--edge);right:var(--edge);display:flex;align-items:center;color:var(--fg);gap:10px;pointer-events:none;container-type:inline-size}
+#mapFooter button{height:40px;padding:0 13px 0 12px;font-size:12px;font-weight:540;gap:8px;pointer-events:auto;white-space:nowrap;flex:none}
+#mapFooter button svg{width:18px;height:18px;color:var(--accent)}
+#mapFooter i{height:16px;width:28px;border-radius:20px;background:#71869b;position:relative;margin-left:4px}
+#mapFooter i:after{content:"";background:white;position:absolute;top:3px;left:3px;width:10px;height:10px;border-radius:50%;transition:transform .2s}
+#mapFooter [aria-checked=true] i{background:#247cf1}
+#mapFooter [aria-checked=true] i:after{transform:translateX(12px)}
+#mapFooter #waypoints svg{color:#79f5e5}
+.light #mapFooter #waypoints svg{color:#006268}
+#mapFooter #waypoints[aria-checked=true] i{background:#00887e}
 #coord,#scale{font-size:11px;font-weight:520;letter-spacing:.025em;white-space:nowrap;text-shadow:0 1px 3px #00112f8a;font-variant-numeric:tabular-nums}
 .light #coord,.light #scale{text-shadow:0 1px 3px white}
 #coord{opacity:.88}
@@ -256,7 +259,7 @@ noscript{position:fixed;inset:0;background:#fff;text-align:center;padding-top:40
  #route{padding:10px 12px;bottom:calc(var(--edge) + 43px)}
  #routeStat{font-size:13px}
  #routeDetail{font-size:11.5px}
- #rings{height:34px;padding:0 10px}
+#mapFooter button{height:34px;padding:0 10px}
 }
 @media(max-width:599px){
  :root{--pad:17px;--space:13px}
@@ -289,7 +292,7 @@ noscript{position:fixed;inset:0;background:#fff;text-align:center;padding-top:40
  .mapBtns button svg{width:18px;height:18px}
  #north svg{width:24px;height:26px}
  #scale{display:none}
- #rings{height:32px}
+#mapFooter button{height:32px}
  #options{max-height:110px}
  #finder{margin-top:6px}
  .inputBar{padding-bottom:3px}
@@ -341,14 +344,6 @@ noscript{position:fixed;inset:0;background:#fff;text-align:center;padding-top:40
 #manual p{font-size:12.5px;line-height:1.55;color:#526984}
 #manual #entryError{color:#a44920}
 #altDetail{border-top:1px solid var(--st);margin-top:9px;padding-top:8px;font-size:12.5px}
-#compare{background:var(--ui);border:1px solid var(--st);box-shadow:0 3px 10px #020b1717;border-radius:11px;height:40px;padding:0 13px 0 12px;font-size:12px;font-weight:540;gap:8px;pointer-events:auto}
-#compare:hover{background:var(--hover)}
-#compare svg{width:18px;height:18px;color:var(--accent)}
-#compare i{height:16px;width:28px;border-radius:20px;background:#71869b;position:relative;margin-left:4px}
-#compare i:after{content:"";background:white;position:absolute;top:3px;left:3px;width:10px;height:10px;border-radius:50%;transition:transform .2s}
-#compare[aria-checked=true] i{background:#247cf1}
-#compare[aria-checked=true] i:after{transform:translateX(12px)}
-#mapFooter{gap:10px}
 #coord{margin-left:7px;min-width:0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
 .dataTable{width:100%;border-collapse:collapse;font-size:12.7px;margin:9px 0 15px}
 .dataTable th,.dataTable td{text-align:right;border-bottom:1px solid var(--bd);padding:6px 5px}
@@ -382,19 +377,39 @@ noscript{position:fixed;inset:0;background:#fff;text-align:center;padding-top:40
  .entry input{font-size:16px;padding:9px 11px}
  #shortName{max-width:42vw;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  .maxlabel{display:none}
- #compare{height:34px;padding:0 10px}
  #altDetail{font-size:11.5px;padding-top:5px;margin-top:5px}
- #panel.expanded~#map.measuring #compare,#panel.expanded~#map.measuring #rings{visibility:hidden}
+ #panel.expanded~#map.measuring #mapFooter button{visibility:hidden}
 }
 @media(max-width:599px),(min-width:761px) and (max-width:845px){
  #mapFooter{gap:6px}
- #rings,#compare{padding:0 9px;font-size:11.5px;gap:4px}
- #rings svg,#compare svg{display:none}
- #rings i,#compare i{margin-left:2px}
  #scale{font-size:10px}
 }
-@media(max-width:359px){#scale{display:none}}
-@media(max-height:540px){#compare{height:32px}}
+@container (max-width:700px){
+ #mapFooter button{padding:0 8px;font-size:11.5px;gap:4px}
+ #mapFooter button svg{display:none}
+ #mapFooter i{margin-left:1px}
+}
+@container (max-width:570px){
+ #map[data-paired="true"] #scale{display:none}
+}
+@container (max-width:470px){
+ #scale{display:none}
+ #mapFooter button{padding:0 6px;font-size:11px}
+}
+@container (max-width:425px){
+ #map[data-paired="true"] :is(#rings,#compare) span{display:none}
+ #map[data-paired="true"] :is(#rings,#compare) svg{display:block}
+}
+@container (max-width:350px){
+ #mapFooter #rings span{display:none}
+ #mapFooter #rings svg{display:block}
+ #mapFooter i{width:22px;height:14px}
+ #mapFooter i:after{width:8px;height:8px}
+ #mapFooter [aria-checked=true] i:after{transform:translateX(8px)}
+ #map[data-paired="true"] #compare i{display:none}
+ #map[data-paired="true"] #compare{background:#1768c6}
+ #map[data-paired="true"] #compare svg{color:white}
+}
 @media(max-width:760px) and (max-height:600px){
  #panel.expanded~#map #mapFooter{display:none}
 }
@@ -472,12 +487,9 @@ noscript{position:fixed;inset:0;background:#fff;text-align:center;padding-top:40
  #comparisonChoice>svg{right:6px}
 }
 @media(max-width:375px){
- #map[data-paired="true"] #rings,#map[data-paired="true"] #compare{padding:0 7px;font-size:11px}
  .flytabs.seg button,#mobileFleet .flytabs.seg button{font-size:11.5px}
 }
 @media(max-width:345px){
- #map[data-paired="true"] #rings span{display:none}
- #map[data-paired="true"] #rings svg{display:block}
  #panel[data-plane-active^="CJ"] #shortName{font-size:12px}
 }
 @media(max-height:540px){#comparisonChoice{height:32px}}
@@ -1324,13 +1336,15 @@ noscript{position:fixed;inset:0;background:#fff;text-align:center;padding-top:40
    <label><input id="reliefLayer" type="checkbox" checked>Shaded relief</label>
    <label><input id="gridLayer" type="checkbox">Coordinate grid</label>
    <label><input id="fixLayer" type="checkbox">Waypoints &amp; navaids</label>
-   <p>Zoom in for identifiers. Select one to add it to an active route.</p>
+   <label><input id="routeFixLayer" type="checkbox" checked>Route waypoint markers</label>
+   <p>Zoom in for more identifiers. Select one to add it to an active route.</p>
   </div>
  </div>
  <div id="route" role="status" hidden><div id="routeStat"></div><div id="routeDetail"></div><div id="altDetail" hidden></div><div id="filterWarning" hidden></div><div id="fuelStatus" hidden>Suggested stops · Fuel unverified</div></div>
  <div id="mapFooter">
   <button id="rings" aria-label="Time rings" role="switch" aria-checked="true" title="Show or hide a ring for each hour of flight"><svg><use href="#i-rings"/></svg><span>Time rings</span><i></i></button>
-  <button id="compare" role="switch" aria-checked="false" title="Compare with another aircraft"><svg viewBox="0 0 24 24"><circle cx="9" cy="12" r="7"/><circle cx="15" cy="12" r="7"/></svg><span>Compare</span><i></i></button>
+  <button id="waypoints" role="switch" aria-checked="false" title="Show or hide nearby waypoints and navaids"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 22 20H2Z"/><circle cx="12" cy="14" r="1.5" fill="currentColor"/></svg><span>Waypoints</span><i></i></button>
+  <button id="compare" aria-label="Compare" role="switch" aria-checked="false" title="Compare with another aircraft"><svg viewBox="0 0 24 24"><circle cx="9" cy="12" r="7"/><circle cx="15" cy="12" r="7"/></svg><span>Compare</span><i></i></button>
   <div id="comparisonChoice" hidden>
     <svg aria-hidden="true" viewBox="0 0 16 16" width="13" height="13"><path d="m3.5 6 4.5 4.5L12.5 6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
     <select id="rival" aria-label="Compare with">
@@ -1355,7 +1369,7 @@ noscript{position:fixed;inset:0;background:#fff;text-align:center;padding-top:40
   <h3>Waypoints and navaids</h3>
   <p>Paste <b>EKEB MIKRO ANESI EGLL</b> into <b>Plan route</b>. Alternatively, choose London first, then use <b>Add waypoint</b> to enter <b>MIKRO ANESI</b>. A waypoint is a flyover: it changes the route without resetting range or adding a landing. The itinerary shows distance, initial true course (°T) and flight time between points.</p>
   <p>All 5,411 positions in the EU Free Route Airspace (FRA) check matched by identifier within 1 NM of the November 26, 2026 list. This covers a subset of IFR points. Check the position for reused codes. If a sequence contains an unknown or ambiguous code, nothing is added. Enter individual coordinates such as <b>55.40, 8.20</b>, optionally preceded by a name like <b>WP1</b>, for a custom waypoint.</p>
-  <p>Drag a route line to insert a flyover or drag a turquoise diamond to move it. Zoom in and enable <b>Waypoints &amp; navaids</b> in the globe menu for clickable labels. These also appear when choosing a waypoint on the map. Only a selection is shown to avoid clutter.</p>
+  <p>Use <b>Waypoints</b> at the bottom of the map to show or hide nearby fixes and navaids. Zoom in for more labels. Drag a route line to insert a flyover or drag a turquoise diamond to move it. To hide the diamonds and their labels separately, turn off <b>Route waypoint markers</b> in the globe menu. Both switches leave the route and its calculations intact.</p>
   <p>The summary shows total distance and approximate airborne time, excluding ground time. The rings stay centered on the first departure. <b>Fit route</b> shows the full itinerary; the crosshair centers on the departure.</p>
   <h3>Trip type and extra fuel reserve</h3>
   <p><b>One way</b> checks each leg separately, assuming refueling at each stop. Red dashes mark legs that exceed the available range.</p>
@@ -2349,7 +2363,8 @@ el("closeInfo").onclick=()=>el("about").close();
 el("about").addEventListener("click",e=>{if(e.target===el("about"))el("about").close()});
 function reset(){
  preferred="globe";
- el("fixLayer").checked=false;
+ setWaypointVisibility(null);
+ el("routeFixLayer").checked=true;
  closeSearch();Object.assign(state,{compare:false,rival:null,cjmode:"HSC",tbmProfile:0,phRates:{},crew:1,pax:0,cargo:0,profile:"LongRange",unit:"nm",rings:true,origin:home(),measure:false,dest:null,stops:[],roundTrip:false,reserveMinutes:0});
  filterReturn=null;applyFilters({ft:0,surface:"",unit:"ft"});expandTrip(false);
  if(ownMode()){
@@ -2612,7 +2627,7 @@ function endMeasure(){
 el("endMeasure").onclick=endMeasure;
 el("swap").onclick=()=>{[state.origin,state.dest]=[state.dest,state.origin];state.stops.reverse();fuelMessage="";pickField=null;closeSearch();fitRoute()};
 document.addEventListener("pointerdown",e=>{
- if(searchFor&&!el("topTools").contains(e.target)&&e.target!==el("overlay"))closeSearch();
+ if(searchFor&&!e.target.closest("#topTools,#waypoints")&&e.target!==el("overlay"))closeSearch();
 });
 if("requestIdleCallback" in window)requestIdleCallback(()=>prepareIndex(),{timeout:1700});
 else setTimeout(prepareIndex,650);
@@ -2703,7 +2718,21 @@ for(const b of all("[data-projection]"))b.onclick=()=>{
  else if(state.dest)fitRoute();else fitOrigin();
 };
 el("reliefLayer").onchange=el("gridLayer").onchange=()=>drawLater(true);
-el("fixLayer").onchange=()=>drawLater(false);
+// Show nearby fixes temporarily in the picker until the user chooses a setting.
+let waypointVisibility=null;
+function setWaypointVisibility(visible){
+ waypointVisibility=visible;
+ syncWaypointSwitch();
+ drawLater(false);
+}
+function syncWaypointSwitch(){
+ const visible=waypointVisibility??choosingFix();
+ el("waypoints").setAttribute("aria-checked",visible);
+ el("fixLayer").checked=visible;
+}
+el("waypoints").onclick=()=>setWaypointVisibility(!el("fixLayer").checked);
+el("fixLayer").onchange=e=>setWaypointVisibility(e.target.checked);
+el("routeFixLayer").onchange=()=>drawLater(false);
 function centerAt(point){view.rotate=[-point[0],-point[1],0]}
 function fitOrigin(keep=false){
  syncProjection();
@@ -2940,7 +2969,7 @@ function reserveUI(){
   panel.classList.toggle("atRight",meets(edge,y)&&right>edge&&y>el("tools").getBoundingClientRect().bottom-mapRect.top+6&&!meets(right,y));
  }
 
- for(const id of ["fields","finder","trip","tools","scale","rings","compare","comparisonChoice","route"]){
+ for(const id of ["fields","finder","trip","tools","scale","rings","waypoints","compare","comparisonChoice","route"]){
   const box=el(id).getBoundingClientRect();if(!box.width||!box.height)continue;
   reserve(box.x-mapRect.x-5,box.y-mapRect.y-5,box.width+10,box.height+10);
  }
@@ -3144,13 +3173,14 @@ function markScale(){
 }
 let fixHits=[],routeSegments=[],bend=null;
 function drawFixes(){
- if(view.busy||(!choosingFix()&&!el("fixLayer").checked))return;
- const limit=small()?24:64,rows=fixes(),near=[];
+ if(waypointVisibility===null)syncWaypointSwitch();
+ if(view.busy||!el("fixLayer").checked)return;
+ const overview=view.scale<950;
+ const limit=overview?(small()?8:18):(small()?24:64),rows=fixes(),near=[];
  const delta=view.clip*deg;
- // Suppress dense labels at world scale. A map picker can still select
- // an arbitrary coordinate at any zoom.
- if(view.scale<950)return;
- for(const row of rows){
+ // At globe scale sample the index and space labels farther apart.
+ for(let i=0;i<rows.length;i+=overview?12:1){
+  const row=rows[i];
   if(Math.abs(row[2]-view.center[1])>delta)continue;
   const q=projected([row[1],row[2]]);
   if(!q||q[0]<10||q[0]>view.w-10||q[1]<10||q[1]>view.h-10)continue;
@@ -3162,6 +3192,8 @@ function drawFixes(){
   if(fixHits.length>=limit)break;
   const width=pen.measureText(row[0]).width+14;
   if(!free(x-6,y-9,width+6,18))continue;
+  if(state.stops.some(p=>p.flyover&&p.code===row[0]&&p.point[0]===row[1]&&p.point[1]===row[2]))continue;
+  if(overview&&fixHits.some(h=>Math.hypot(x-h.x,y-h.y)<86))continue;
   pen.beginPath();pen.moveTo(x,y-4);pen.lineTo(x-4,y+3);pen.lineTo(x+4,y+3);pen.closePath();
   pen.fillStyle=paint.timeBG;pen.fill();pen.lineWidth=1.5;pen.strokeStyle=color;pen.stroke();
   pen.lineWidth=3;pen.strokeStyle=paint.halo;pen.strokeText(row[0],x+7,y);
@@ -3193,6 +3225,7 @@ function drawLeg(path,{from,to,km,required},index){
  pen.restore();
 }
 function stopMarker(place,i){
+ if(place.flyover&&!el("routeFixLayer").checked&&place!==bend?.place)return;
  const q=projected(place.point);if(!q)return;
  const [x,y]=q,r=small()?9:11;
  if(place.flyover){
@@ -3290,6 +3323,7 @@ function bendAt(x,y){
  if(!state.dest||searchFor||pickField)return null;
  const points=routePoints();
  for(let i=0;i<points.length;i++){
+  if(points[i].flyover&&!el("routeFixLayer").checked)continue;
   const q=projected(points[i].point);
   if(q&&Math.hypot(x-q[0],y-q[1])<14)return points[i].flyover?{index:i-1,move:true}:null;
  }
@@ -3405,7 +3439,7 @@ document.addEventListener("keydown",e=>{
   else if(!el("runwayPanel").hidden){toggleFilters(false);el("runwayBtn").focus({preventScroll:true})}
   else if(searchFor)dismissSearch();
   else if(el("app").classList.contains("mapOnly")){el("app").classList.remove("mapOnly");fullUI()}
-  else if(pickField){pickField=null;hide("toast",true);showLocations()}
+  else if(pickField){pickField=null;hide("toast",true);showLocations();drawLater(false)}
   else if(!el("tripBody").hidden)expandTrip(false);
   else if(state.measure)endMeasure();
   else setDrawer(false);
@@ -3430,7 +3464,7 @@ const linkedRoute=new URLSearchParams(location.search).get("route");
 if(linkedRoute){
  const route=waypointRoute(linkedRoute)?.[0];
  if(route){
-  el("fixLayer").checked=true;
+  setWaypointVisibility(true);
   choose(route,"dest");
  }else{
   el("measure").click();
