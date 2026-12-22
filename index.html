@@ -404,7 +404,6 @@ noscript{position:fixed;inset:0;background:#fff;text-align:center;padding-top:40
 #map[data-model="PC-12"] #rings[aria-checked=true] i{background:#008f82}
 #aircraft svg{overflow:visible}
 #route.atRight{left:auto;right:var(--edge)}
-#app #map #route.atTop{top:calc(var(--edge) + 67px);bottom:auto}
 #route{max-width:calc(100% - var(--edge) * 2)}
 #map #mapFooter #coord{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:760px) and (max-height:900px){#panel.expanded~#map.measuring #route{bottom:var(--edge)}}
@@ -484,11 +483,9 @@ noscript{position:fixed;inset:0;background:#fff;text-align:center;padding-top:40
 @media(max-height:540px){#comparisonChoice{height:32px}}
 /* Keep notices clear of measured distances and keep the compact settings visible. */
 #map.measuring #route:not([hidden])~#toast{bottom:calc(var(--edge) + 171px)}
-#map.measuring #route.atTop~#toast{bottom:calc(var(--edge) + 52px)}
 @media(max-width:760px){
  #map.measuring #route:not([hidden])~#toast{bottom:calc(var(--edge) + 143px);font-size:12px;padding:8px 12px}
  #panel.expanded~#map.measuring #route:not([hidden])~#toast{bottom:auto;top:calc(var(--edge) + 58px);left:var(--edge);max-width:calc(100% - var(--edge) * 2 - 46px);transform:none}
- #app #map.measuring #route.atTop~#toast{bottom:calc(var(--edge) + 43px);top:auto}
 }
 @media(min-width:761px) and (max-width:1010px) and (max-height:765px){
  #panel[data-plane-active^="CJ"] #settings{--space:10px}
@@ -685,6 +682,54 @@ noscript{position:fixed;inset:0;background:#fff;text-align:center;padding-top:40
 @media(max-height:590px) and (max-width:760px){
  #tripBody{max-height:clamp(90px,25dvh,150px)}
  #runwayPanel{max-height:calc(100dvh - 155px)}
+}
+#mission{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:7px 10px}
+#mission label{font-size:13px;font-weight:620;min-width:0}
+#mission select{display:block;width:100%;margin-top:7px;background:var(--shade);border:1px solid var(--bd);color:var(--ink);height:36px;border-radius:9px;padding:0 7px;font:inherit;font-weight:550;cursor:pointer}
+#mission select:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+#mission select:disabled{opacity:.6;cursor:default}
+#mission select.active{color:var(--blue);border-color:currentColor;background:white}
+#missionNote{grid-column:1/-1;font-size:12px;line-height:1.4;color:#526984}
+#missionNote.caution{color:#a34809}
+#missionBadge{display:none}
+#noFuel{font-size:11.5px;font-weight:600;color:#526984;padding:0 6px}
+#returnSummary{border-top:1px solid #e0e8f0;padding:9px 3px 0;font-size:12px;font-weight:590;line-height:1.5;overflow-wrap:anywhere}
+#returnSummary small{display:block;font-weight:500;font-size:11.5px;color:#526984}
+@media(min-width:761px) and (max-height:1140px){
+ #panel #settings{--space:clamp(10px,1.48vh,14px)}
+ #panel .setting h2{margin-bottom:6px}
+ #panel .air{padding-top:16px}
+ #panel #reset{top:12px}
+ #panel .readout{padding:10px 0}
+ #panel footer{padding:10px 0}
+}
+@media(min-width:761px) and (max-height:900px){
+ #panel #settings{--space:clamp(7px,calc(5vh - 31px),12px)}
+ #panel #aircraft{margin-top:2px;padding-bottom:5px}
+ #panel #aircraft svg{max-height:clamp(54px,calc(21vh - 104px),83px)}
+ #mission select{height:32px;margin-top:4px}
+ #mission{row-gap:4px}
+ #missionNote{font-size:11.5px}
+ #phHint strong{display:none}
+ #phHint p{margin:0}
+ #panel .readout{padding:7px 0}
+ #panel .setting .seg button{height:30px}
+ #panel footer{padding:7px 0}
+ #panel footer p{margin-top:4px}
+ #panel .entry>label{margin-bottom:5px}
+ #panel .entry input{padding-block:8px}
+}
+@media(max-width:760px){
+ #missionBadge{display:block;font-weight:600;font-size:11px;color:var(--blue);margin-top:3px}
+ #mission select{font-size:16px}
+ #mission label{font-size:12px}
+ #panel .readout{min-width:0}
+ #shortName{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+}
+@media(max-width:370px){
+ #routeStat{font-size:12px;gap:5px}
+ #route{padding:8px 9px}
+ #panel.expanded~#map.measuring #tools{display:none}
 }
 </style>
 </head>
@@ -1032,12 +1077,18 @@ noscript{position:fixed;inset:0;background:#fff;text-align:center;padding-top:40
     <div class="units seg" role="group" aria-label="Units"><button data-unit="nm" aria-pressed="true" title="Nautical miles and pounds">NM</button><button data-unit="km" aria-pressed="false" title="Kilometers and kilograms">km</button></div>
    </div>
    <div class="numbers" aria-live="polite" aria-atomic="true"><strong id="distance">2,123</strong> <b id="unit">NM</b><span id="secondary">3,931 km</span></div>
+   <span id="missionBadge" hidden></span>
   </div>
   <button id="drawer" aria-expanded="false" aria-controls="settings"><svg><use href="#i-sliders"/></svg><span>Settings</span><svg class="arrow"><use href="#i-up"/></svg></button>
  </div>
  <div id="settings">
   <div id="mobileFleet"></div>
   <div class="mobileUnits"><span>Units</span><div class="seg" role="group" aria-label="Units"><button data-unit="nm" aria-pressed="true">NM / lb</button><button data-unit="km" aria-pressed="false">km / kg</button></div></div>
+  <div id="mission">
+   <label>Trip type<select id="tripType" aria-describedby="missionNote"><option value="oneway">One way</option><option value="return">Round trip</option></select></label>
+   <label>Extra fuel reserve<select id="reserveMinutes" aria-describedby="missionNote"><option value="0">Off</option><option value="30">30 min</option><option value="45">45 min</option><option value="60">60 min</option></select></label>
+   <p id="missionNote" role="status" hidden></p>
+  </div>
   <div class="setting" id="crewBlock">
    <h2>Crew</h2>
    <div class="seg" role="group" aria-label="Number of pilots"><button data-crew="1" aria-pressed="true"><svg><use href="#i-pilot"/></svg>1 pilot</button><button data-crew="2" aria-pressed="false"><svg><use href="#i-pair"/></svg>2 pilots</button></div>
@@ -1100,7 +1151,7 @@ noscript{position:fixed;inset:0;background:#fff;text-align:center;padding-top:40
    <div class="entry"><label for="ownRange">Range</label><div><input id="ownRange" type="text" inputmode="decimal" maxlength="10" autocomplete="off" placeholder="Enter distance" aria-describedby="rangeUnits"><span id="rangeUnits">NM</span></div></div>
    <div class="entry"><label for="ownSpeed">Cruise speed <small>Optional</small></label><div><input id="ownSpeed" type="text" inputmode="decimal" maxlength="10" autocomplete="off" placeholder="Show time rings" aria-describedby="speedUnits"><span id="speedUnits">kt</span></div></div>
    <p id="entryError" role="status" hidden></p>
-   <p>Enter the range for your current load. Add a cruise speed for time rings and flight times. Your entries stay in this tab.</p>
+   <p>Enter the range for your current load. Add a cruise speed for time rings, flight times and extra reserve. Your entries stay in this tab.</p>
   </div>
   <footer>
     <button id="info" aria-haspopup="dialog"><svg><use href="#i-info"/></svg>About the calculations</button>
@@ -1141,10 +1192,12 @@ noscript{position:fixed;inset:0;background:#fff;text-align:center;padding-top:40
     <button id="tripToggle" aria-expanded="false" aria-controls="tripBody"><span id="legCount">1 leg</span><svg><use href="#i-down"/></svg></button>
     <button id="addStop"><svg><use href="#i-plus"/></svg>Add stop</button>
     <button id="fuelStops" title="Suggest possible refueling airports for legs beyond range"><svg viewBox="0 0 24 24"><path d="M2 21h13M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M4 11h10m0 2h2a2 2 0 0 1 2 2v2a1.5 1.5 0 0 0 3 0V8l-4-4M18 5v3h3"/></svg>Fuel stops</button>
+    <span id="noFuel" hidden>No refueling</span>
    </div>
    <div id="tripBody" hidden>
     <p id="fuelNote" role="status" hidden></p>
     <div id="tripList"></div>
+    <div id="returnSummary" hidden><span></span><small></small></div>
     <p id="tripNote"></p>
     <div class="actions"><button id="fitTrip">Fit route</button><button id="undoFuel" hidden>Remove suggestions</button><button id="clearStops" hidden>Direct route</button></div>
    </div>
@@ -1201,7 +1254,12 @@ noscript{position:fixed;inset:0;background:#fff;text-align:center;padding-top:40
  <h3>Using the map</h3>
  <p>Choose an airport, city or point on the map as your departure. Search by name, ICAO or IATA code, or coordinates such as <b>55.526, 8.553</b>. Drag to move the map. Zoom with the mouse wheel, two fingers or the + and − buttons.</p>
   <p>Select <b>Plan route</b> and choose a destination. Click the map to change it. Use <b>Add stop</b> to insert a stop before the destination. Open the leg count to edit a location, reorder or remove stops, or return to a direct route. The swap button reverses the whole route.</p>
-  <p>Each leg is tested separately against the aircraft’s range, assuming a full range reset at every stop. Red dashes mark legs beyond range. The summary shows the total distance and approximate airborne time, excluding ground time. The rings stay centered on the first departure. <b>Fit route</b> shows the full itinerary; the crosshair centers on the departure.</p>
+  <p>The summary shows total distance and approximate airborne time, excluding ground time. The rings stay centered on the first departure. <b>Fit route</b> shows the full itinerary; the crosshair centers on the departure.</p>
+  <h3>Trip type and extra fuel reserve</h3>
+  <p><b>One way</b> checks each leg separately, assuming refueling at each stop. Red dashes mark legs that exceed the available range.</p>
+  <p><b>Round trip</b> assumes no refueling anywhere. The aircraft flies back via the same stops in reverse order. The map shows the direct outbound radius: half the range left after reserve. Red dashes begin on the first leg where the cumulative distance exceeds this radius. Time rings show outbound time, while the route total includes both directions. Fuel suggestions are paused.</p>
+  <p><b>Extra fuel reserve</b> subtracts the distance flown in 30, 45 or 60 minutes at each aircraft’s estimated cruise speed. This is a distance estimate, not a fuel burn calculation. It is extra to any reserves in the published data. Off uses the original figures. The deduction applies once per leg for one-way trips and once for the entire round trip.</p>
+  <p>For example, 1,000 NM at 300 kt with 30 minutes held in reserve leaves 850 NM, or 425 NM each way. Extra reserve is unavailable without a speed, including in Citation Ferry mode.</p>
   <h3>Runways and fuel stops</h3>
   <p>Use <b>Runways</b> to specify a minimum physical length in feet or meters and a surface. Both must match the same runway. Paved includes asphalt, concrete and combined asphalt/concrete surfaces. Airport searches and map labels exclude sites without matching data. Selected airports remain visible with a warning if they no longer match. Cities and map coordinates have no runway checks.</p>
   <p><b>Fuel stops</b> searches airports with scheduled service for each leg beyond the first aircraft’s range. It keeps manual stops, uses your runway filters (paved by default) and prefers fewer stops, shorter detours and balanced legs. A proposed detour over 50% is rejected. Run the search again after editing the route or aircraft.</p>
@@ -1212,7 +1270,7 @@ noscript{position:fixed;inset:0;background:#fff;text-align:center;padding-top:40
  <p>Both Pilatus and Citation aircraft must be able to carry the selected load. Switching between manufacturers may adjust passenger and cargo limits. A comparison between a Pilatus and a Citation uses high-speed cruise, the same number of occupants and no separate cargo. The manufacturers calculate range differently. Ferry range can only be compared between the two Citation models.</p>
   <h3>Cirrus G3 Vision Jet · SF50</h3>
   <p>The published maximum range is 1,275 NM (2,361 km) at 55% power. This fixed reference does not model payload. Seven seats accommodate up to six adults and one child. Seating capacity does not imply that maximum range is possible with every seat occupied.</p>
-  <p>The time slider starts at the 317 kt maximum cruise speed. This is a separate performance figure and may underestimate flight time at the range setting. Adjusting it changes times, not range. When a Vision Jet is selected first, a Pilatus or Citation chosen from the comparison list starts with one pilot and no passengers or cargo.</p>
+  <p>The speed slider starts at the 317 kt maximum cruise speed. This separate performance figure may underestimate flight time at the range setting. Adjusting it changes flight times and the extra reserve deduction, but not the published range. When a Vision Jet is selected first, a Pilatus or Citation chosen from the comparison list starts with one pilot and no passengers or cargo.</p>
   <h3>Embraer Phenom</h3>
  <table class="dataTable"><thead><tr><th>Parameter</th><th>300EV</th><th>100EX</th></tr></thead><tbody>
  <tr><td>Occupants including pilot</td><td>5</td><td>4</td></tr>
@@ -1223,7 +1281,7 @@ noscript{position:fixed;inset:0;background:#fff;text-align:center;padding-top:40
  <p>Embraer’s 300EV example uses one pilot and four passengers. The 100EX example uses four occupants, shown here as one pilot and three passengers. These are fixed examples, not seating limits. Both assume 200 lb (about 91 kg) per person, long-range cruise (LRC) and NBAA IFR reserves with a 100 NM alternate.</p>
  <p>This map uses the same range in every direction. Embraer’s maps for selected cities account for historical winds and routing allowances, so their outlines may differ. This map does not adjust for actual winds, temperature or routing.</p>
  <p>When a Phenom is part of a comparison, the range labels show the number of occupants and cruise profile. If you select a Phenom first, a Pilatus or Citation chosen for comparison will use the same occupant count and no cargo. If you select a Phenom second, the first aircraft keeps its settings. Each Phenom always uses its fixed load.</p>
- <p>You can adjust <b>Speed for estimates</b> separately for each Phenom. The default speeds of 464 kt for the 300EV and 406 kt for the 100EX may underestimate flight times. Times and rings assume constant speed. Changing the speed does not recalculate range. HSC stands for high-speed cruise.</p>
+ <p>You can adjust <b>Speed for estimates</b> separately for each Phenom. The default speeds of 464 kt for the 300EV and 406 kt for the 100EX may underestimate flight times. Time rings and extra reserves assume constant speed. HSC stands for high-speed cruise.</p>
  <h3>Cessna Citation Gen3</h3>
  <table class="dataTable"><thead><tr><th>Parameter</th><th>CJ4 Gen3</th><th>CJ3 Gen3</th></tr></thead><tbody>
  <tr><td>Occupants including pilots</td><td>Up to 11</td><td>Up to 10</td></tr>
@@ -1246,7 +1304,7 @@ noscript{position:fixed;inset:0;background:#fff;text-align:center;padding-top:40
  <p>The selected aircraft’s range table uses the cruise profile, passenger count and cargo weight. The map assumes 200 lb (about 91 kg) per person. A second pilot reduces available payload by 200 lb. If passengers and cargo stay the same, both crew settings use the same range entry.</p>
  <p>Cargo changes in steps of 100 lb (about 45.4 kg). As on the Pilatus map, distances round down to whole kilometers. The interactive maps and specification sheets differ slightly. For four passengers, one pilot, no cargo and long-range cruise, this map uses 2,041 NM for the PC-24 and 1,767 NM for the PC-12.</p>
   <h3>Custom aircraft</h3>
- <p>Enter the aircraft’s range for your chosen load. Add a cruise speed to estimate flight time. The map uses only the values you enter and does not adjust them for payload, reserves or wind.</p>
+ <p>Enter the aircraft’s range for your chosen load. Add a cruise speed to estimate flight time and enable an extra reserve. The map does not adjust for payload or wind.</p>
  <h3>Rings and distances</h3>
  <p>The solid line shows the selected aircraft’s range. Each dashed time ring normally represents one hour of flight at the indicated speed. For very long flights, the map shows fewer rings for clarity. Flight times are rough estimates and are omitted for destinations beyond range.</p>
   <p>Distances follow great circles on a sphere with a radius of 6,371 km. All projections use the same range and route calculations. The scale bar applies at the center. If the globe cannot show the entire route or range, the map switches to the equidistant view. Very large extents in the stereographic view also trigger this switch.</p>
@@ -1504,7 +1562,7 @@ const city=i=>({name:cities[i][0],point:[cities[i][2],cities[i][3]],code:"",deta
 const custom=point=>({name:positionLabel(point),point,code:"",type:"point",detail:"Coordinates"});
 const home=()=>port(portIndex.get("EKEB"));
 const stans={name:"Stans",point:[8.381662,46.974161],code:"",type:"city",detail:"Pilatus reference location · CH"};
-const state={model:"PC-24",compare:false,rival:null,cjmode:"HSC",phRates:{},ownKm:0,ownKmh:0,crew:1,pax:0,cargo:0,profile:"LongRange",unit:"nm",rings:true,light:false,origin:home(),dest:null,stops:[],measure:false};
+const state={model:"PC-24",compare:false,rival:null,cjmode:"HSC",phRates:{},ownKm:0,ownKmh:0,crew:1,pax:0,cargo:0,profile:"LongRange",unit:"nm",rings:true,light:false,origin:home(),dest:null,stops:[],measure:false,roundTrip:false,reserveMinutes:0};
 let searchFor=null,activeOption=0,results=[],toastId,sliderTimer;
 const ownMode=()=>state.model==="own";
 const active=()=>fleet[state.model];
@@ -1528,9 +1586,16 @@ const maxCargo=()=>ownMode()||fixedRange()||isCJ()?0:active().maxPayload-(state.
 const maxPax=()=>ownMode()||fixedRange()?0:isCJ()?active().maxOccupants-state.crew:Math.min(active().maxPax,Math.floor((active().maxPayload-state.cargo)/200)-state.crew);
 // Pilatus counts passenger weight and cargo. Textron indexes the total number of people aboard.
 const jetRange=id=>isFerry(id)?fleet[id].ferry:fleet[id].hsc[state.crew+state.pax];
-const nmRange=(id=state.model)=>fixedRange(id)?fleet[id].refNm:id==="own"?state.ownKm/NM:isCJ(id)?jetRange(id)[0]:fleet[id][state.profile][state.pax*2+state.cargo/100];
-const rangeKm=(id=state.model)=>fixedRange(id)?fleet[id].refKm:id==="own"?state.ownKm:isCJ(id)?jetRange(id)[1]:Math.floor(nmRange(id)*NM);
+const baseNm=(id=state.model)=>fixedRange(id)?fleet[id].refNm:id==="own"?state.ownKm/NM:isCJ(id)?jetRange(id)[0]:fleet[id][state.profile][state.pax*2+state.cargo/100];
+const baseKm=(id=state.model)=>fixedRange(id)?fleet[id].refKm:id==="own"?state.ownKm:isCJ(id)?jetRange(id)[1]:Math.floor(baseNm(id)*NM);
 const speed=(id=state.model)=>fixedRange(id)?phRate(id)*NM:id==="own"?state.ownKmh:isCJ(id)?(isFerry(id)?0:fleet[id].maxKt*NM):fleet[id][state.profile+"SpeedKmh"];
+// Reserve is an additional cruise-distance allowance, deducted once per tank.
+// The map always shows outbound reach, even when the trip includes the return.
+const reserveKm=(id=state.model)=>speed(id)*state.reserveMinutes/60;
+const tripFactor=()=>state.roundTrip?2:1;
+const rangeKm=(id=state.model)=>Math.max(0,baseKm(id)-reserveKm(id))/tripFactor();
+const nmRange=(id=state.model)=>reserveKm(id)||state.roundTrip?rangeKm(id)/NM:baseNm(id);
+const exhausted=()=>baseKm()>0&&!rangeKm();
 const metric=()=>state.unit==="km";
 const primaryUnit=()=>metric()?"km":"NM";
 const distanceLabel=km=>fmt(metric()?km:km/NM)+" "+primaryUnit();
@@ -1571,7 +1636,7 @@ function renderReference(){
  if(!fixedRange())return;
  const a=active(),k=phRate(),slider=el("phSpeed");
  const rateLabel=x=>metric()?fmt(x*NM)+" km/h":fmt(x)+" kt";
- el("phHint").querySelector("p").textContent=vision?"Maximum range is at 55% power, not at maximum cruise speed. Speed changes time estimates only.":"Speed only affects flight times and time rings. Range is based on long-range cruise and the load shown above.";
+ el("phHint").querySelector("p").textContent=(vision?"Maximum range is at 55% power, not at maximum cruise speed.":"Base range assumes long-range cruise and the load shown above.")+" Speed affects times and the extra reserve estimate.";
  if(vision)text("visionMax",rateLabel(a.timeKt));
  else text("phPeople","1 pilot + "+(a.people-1)+" passengers");
  text("phWeight",massLabel(200));text("phAlternate",distanceLabel(100*NM));
@@ -1583,8 +1648,37 @@ function renderReference(){
 el("phSpeed").addEventListener("input",e=>{
  if(!fixedRange())return;
  state.phRates[state.model]=clamp(Number(e.target.value),200,active().timeKt);
- renderReference();showRoute();drawLater(false);
+ if(state.reserveMinutes)updateMission();
+ else{renderReference();showRoute();drawLater(false)}
 });
+function renderMission(){
+ const trip=el("tripType"),reserve=el("reserveMinutes"),minutes=speed()?state.reserveMinutes:0;
+ trip.value=state.roundTrip?"return":"oneway";
+ trip.classList.toggle("active",state.roundTrip);
+ reserve.disabled=!speed();reserve.value=String(minutes);
+ reserve.classList.toggle("active",!!minutes);
+ const notes=[],badge=[];
+ if(state.roundTrip){
+  text("maxLabel","Round-trip radius");badge.push("Round-trip radius");
+  notes.push("No refueling.");
+ }else if(minutes)text("maxLabel","Range after reserve");
+ if(!speed())notes.push(isFerry()?"Extra reserve unavailable in Ferry mode.":"Enter a cruise speed to enable extra reserve.");
+ if(minutes){
+  badge.push(minutes+" min reserve");
+  const rate=metric()?fmt(speed())+" km/h":fmt(speed()/NM)+" kt";
+  notes.push(exhausted()?"No range left after reserve. Reduce the reserve or check your inputs.":"Reserve: −"+distanceLabel(reserveKm())+" at "+rate+".");
+ }
+ hide("missionNote",!notes.length);text("missionNote",notes.join(" "));
+ el("missionNote").classList.toggle("caution",exhausted());
+ text("missionBadge",badge.join(" · "));hide("missionBadge",!badge.length);
+}
+function updateMission(){
+ fuelMessage="";renderPanel();
+ if(view.fit==="manual")drawLater(true);
+ else if(state.dest)fitRoute();else fitOrigin();
+}
+el("tripType").onchange=e=>{state.roundTrip=e.target.value==="return";updateMission()};
+el("reserveMinutes").onchange=e=>{state.reserveMinutes=Number(e.target.value);updateMission()};
 function renderAircraft(){
  const own=ownMode(),ph=fixedRange(),jet=isCJ(),ferry=isFerry(),paired=showBoth();
  el("panel").dataset.planeActive=state.model;
@@ -1606,10 +1700,10 @@ function renderAircraft(){
   text("jetDetail",ferry?"Maximum range at long-range cruise. Flight times are unavailable for this profile.":"Cargo is not calculated separately. Flight times assume a maximum cruise speed of "+rate+".");
   if(ferry){text("reserveDist",distanceLabel(100*NM));text("ferryCargo",massLabel(0))}
  }
- renderReference();manualUnits(false);
+ renderReference();manualUnits(false);renderMission();
  hide("compare",own);el("compare").setAttribute("aria-checked",paired);
  hide("rings",ferry);el("rings").disabled=!speed()||!rangeKm();
- el("rings").title=el("rings").disabled?"Enter range and cruise speed to see time rings":"Show or hide time rings for "+planeLabel();
+ el("rings").title=exhausted()?"No range left after reserve":el("rings").disabled?"Enter range and cruise speed to see time rings":"Show or hide outbound time rings for "+planeLabel();
  el("compare").title=paired?"Stop comparing with "+other():"Show another aircraft’s range";
  hide("comparisonChoice",!paired);
  if(paired){
@@ -1724,9 +1818,14 @@ for(const f of manualFields)el(f).oninput=readManual;
 const dist=(a,b)=>d3.geoDistance(a,b)*R;
 const routePoints=()=>state.dest?[state.origin,...state.stops,state.dest]:[state.origin];
 function routeLegs(points=routePoints()){
- return points.slice(1).map((to,i)=>({from:points[i],to,km:dist(points[i].point,to.point)}));
+ let outbound=0;
+ return points.slice(1).map((to,i)=>{
+  const from=points[i],km=dist(from.point,to.point);
+  outbound+=km;
+  return {from,to,km,outbound,required:state.roundTrip?outbound:km};
+ });
 }
-const beyond=(km,id=state.model)=>rangeKm(id)>0&&km>rangeKm(id)+1e-8;
+const beyond=(km,id=state.model)=>baseKm(id)>0&&km>rangeKm(id)+1e-8;
 
 // Each airport entry contains a scheduled-service flag and runways sorted longest first.
 // Match both constraints against a single physical runway, never across different ones.
@@ -1783,7 +1882,7 @@ function applyFilters(next){
  hide("filterSummary",!active);
  const before=state.stops.length;
  state.stops=state.stops.filter(p=>!p.suggested||airportAllowed(p.index));
- fuelMessage=before!==state.stops.length?"Suggestions outside your filters were removed. Select Fuel stops to recalculate.":"";
+ fuelMessage=before!==state.stops.length?"Suggestions outside your filters were removed."+(state.roundTrip?"":" Select Fuel stops to recalculate."):"";
  showLocations();
  if(before!==state.stops.length){expandTrip(true);fitRoute()}else drawLater(false);
  if(filterReturn){
@@ -1848,8 +1947,9 @@ function stopPath(from,to,candidates,limit){
 }
 let fuelMessage="";
 function suggestFuel(){
+ if(state.roundTrip)return;
  const limit=rangeKm();
- if(!limit){fuelMessage="Enter an aircraft range before looking for fuel stops.";showRoute();expandTrip(true);return}
+ if(!limit){fuelMessage=exhausted()?"No range left after reserve. Reduce the reserve first.":"Enter an aircraft range before looking for fuel stops.";showRoute();expandTrip(true);return}
  const fixed=routePoints().filter(p=>!p.suggested),via=[];
  let candidates,count=0;
  for(const {from,to,km} of routeLegs(fixed)){
@@ -1885,24 +1985,32 @@ el("fitTrip").onclick=()=>{expandTrip(false);fitRoute()};
 el("clearStops").onclick=()=>updateStops([]);
 el("undoFuel").onclick=()=>updateStops(state.stops.filter(p=>!p.suggested));
 function renderTrip(legs){
- const n=legs.length,auto=state.stops.filter(p=>p.suggested).length;
- hide("fuelStatus",!auto);
- text("legCount",n+(n===1?" leg":" legs"));
+ const n=legs.length,auto=state.stops.filter(p=>p.suggested).length,round=state.roundTrip;
+ const count=n*tripFactor();
+ hide("fuelStatus",!auto||round);hide("fuelStops",round);hide("noFuel",!round);
+ text("legCount",count+(count===1?" leg":" legs"));
  hide("undoFuel",!auto);hide("clearStops",!state.stops.length||auto===state.stops.length);
  const notes=[fuelMessage];
- if(!auto&&!fuelMessage&&legs.some(l=>beyond(l.km)))notes.push("Select Fuel stops to suggest airports for legs beyond range.");
- if(auto)notes.push(auto+(auto===1?" suggested stop.":" suggested stops.")+" Fuel availability is unverified. Confirm fuel and airport access before use.");
- text("fuelNote",notes.filter(Boolean).join(" "));hide("fuelNote",!auto&&!fuelMessage);
+ if(!round&&!fuelMessage&&rangeKm()&&legs.some(l=>beyond(l.km)))notes.push("Select Fuel stops to "+(auto?"recalculate suggestions.":"suggest airports for legs beyond range."));
+ if(auto)notes.push(round?"Existing suggestions are treated as stops without refueling.":auto+(auto===1?" suggested stop.":" suggested stops.")+" Fuel availability is unverified. Confirm fuel and airport access before use.");
+ text("fuelNote",notes.filter(Boolean).join(" "));hide("fuelNote",!notes.some(Boolean));
  el("fuelNote").classList.toggle("caution",!!auto||fuelMessage.includes("Route unchanged"));
- text("tripNote","Each leg assumes full range at departure. Rings start at the first departure. "+(filter.surface?"":"Fuel suggestions use paved runways. ")+"Ground time excluded.");
+ const reserve=reserveKm()?"Extra reserve: "+state.reserveMinutes+" min "+(round?"for the whole trip. ":"per leg. "):"";
+ text("tripNote",(round?"Return via the same stops without refueling. Time rings show outbound time. ":"Each leg starts with full range. "+(filter.surface?"":"Fuel suggestions use paved runways. "))+reserve+"Ground time excluded.");
+ hide("returnSummary",!round);
+ if(round){
+  const outbound=legs[n-1].outbound;
+  el("returnSummary").querySelector("span").textContent="Return: "+routePoints().reverse().map(p=>p.code||p.name).join(" → ");
+  el("returnSummary").querySelector("small").textContent=distanceLabel(outbound)+(speed()?" · approx. "+flightTime(outbound):"")+" each way";
+ }
  const list=el("tripList");list.replaceChildren();
  routePoints().forEach((p,i)=>{
   const stop=i>0&&i<n;
   if(i){
-   const km=legs[i-1].km,line=document.createElement("div"),out=beyond(km);
+   const {km,required}=legs[i-1],line=document.createElement("div"),out=beyond(required);
    line.className="tripLeg"+(out?" out":"");
-   line.textContent=distanceLabel(km)+(out?" · "+distanceLabel(km-rangeKm())+" beyond range":speed()?" · "+flightTime(km):"")+
-    (showBoth()&&beyond(km,other())?" · "+other()+" out":"");
+   line.textContent=distanceLabel(km)+(out?(round?" · Beyond return radius":" · "+distanceLabel(km-rangeKm())+" beyond range"):speed()?" · "+flightTime(km):"")+
+    (showBoth()&&beyond(required,other())?" · "+other()+" out":"");
    list.append(line);
   }
   const row=document.createElement("div");row.className="tripRow";
@@ -1945,8 +2053,9 @@ function showRoute(){
  const p=state.dest;
  hide("trip",!p||!!searchFor||!!pickField);
  hide("route",!p);if(!p)return;
- const legs=routeLegs(),km=legs.reduce((sum,l)=>sum+l.km,0),longest=Math.max(...legs.map(l=>l.km));
- const diff=rangeKm()-longest,ok=!beyond(longest),has=rangeKm()>0;
+ const legs=routeLegs(),km=legs[legs.length-1].outbound*tripFactor();
+ const required=Math.max(...legs.map(l=>l.required));
+ const diff=(rangeKm()-required)*tripFactor(),ok=!beyond(required),has=baseKm()>0;
  renderTrip(legs);
  const failed=routePoints().filter(p=>p.type==="port"&&!airportAllowed(p.index)).map(p=>p.code);
  hide("filterWarning",!failed.length);
@@ -1954,13 +2063,16 @@ function showRoute(){
  el("route").classList.toggle("out",has&&!ok);
  el("route").classList.toggle("unknown",!has);
  const tol=metric()?1:NM;
- const label=legs.length>1?(ok?"All "+legs.length+" legs within range":"Longest leg "+distanceLabel(-diff)+" beyond range"):Math.abs(diff)<tol/2?"At the range limit":(ok?distanceLabel(diff)+" of range remaining":distanceLabel(-diff)+" beyond range");
- text("routeStat",distanceLabel(km)+((ok||!has)&&speed()>0&&km>0.01?"  ·  approx. "+flightTime(km):""));
+ let label=Math.abs(diff)<tol/2?(ok?"At the range limit":"Just beyond range"):(ok?distanceLabel(diff)+" of range remaining":distanceLabel(-diff)+" beyond range");
+ if(exhausted())label="No range left after reserve";
+ else if(state.roundTrip&&ok&&diff>=tol/2)label=distanceLabel(diff)+" remaining after return";
+ else if(!state.roundTrip&&legs.length>1)label=ok?"All "+legs.length+" legs within range":"Longest leg "+distanceLabel(-diff)+" beyond range";
+ text("routeStat",(state.roundTrip?"Round trip · ":"")+distanceLabel(km)+((ok||!has)&&speed()>0&&km>0.01?"  ·  approx. "+flightTime(km):""));
  text("routeDetail",has?(showBoth()?state.model+" · ":"")+label:"Enter aircraft range");
  hide("altDetail",!showBoth());
  if(showBoth()){
-  const id=other(),d=rangeKm(id)-longest;
-  text("altDetail",id+" · "+(Math.abs(d)<tol/2?"At the limit":(d>=0?"Within range":"Out of range"))+(d>=0&&km>.01&&speed(id)>0?" · approx. "+flightTime(km,id):""));
+  const id=other(),d=(rangeKm(id)-required)*tripFactor(),out=beyond(required,id);
+  text("altDetail",id+" · "+(out?"Out of range":d<tol/2?"At the limit":"Within range")+(!out&&km>.01&&speed(id)>0?" · approx. "+flightTime(km,id):""));
  }
 }
 function showLocations(){
@@ -1979,7 +2091,7 @@ function showLocations(){
  showRoute();
 }
 function renderPanel(){
- const k=metric(),has=rangeKm()>0;
+ const k=metric(),has=baseKm()>0;
  renderAircraft();
  text("distance",has?fmt(k?rangeKm():nmRange()):"—");text("unit",primaryUnit());
  text("secondary",has?(k?fmt(nmRange())+" NM":fmt(rangeKm())+" km"):"");
@@ -2042,7 +2154,7 @@ el("closeInfo").onclick=()=>el("about").close();
 el("about").addEventListener("click",e=>{if(e.target===el("about"))el("about").close()});
 function reset(){
  preferred="globe";
- closeSearch();Object.assign(state,{compare:false,rival:null,cjmode:"HSC",phRates:{},crew:1,pax:0,cargo:0,profile:"LongRange",unit:"nm",rings:true,origin:home(),measure:false,dest:null,stops:[]});
+ closeSearch();Object.assign(state,{compare:false,rival:null,cjmode:"HSC",phRates:{},crew:1,pax:0,cargo:0,profile:"LongRange",unit:"nm",rings:true,origin:home(),measure:false,dest:null,stops:[],roundTrip:false,reserveMinutes:0});
  filterReturn=null;applyFilters({ft:0,surface:"",unit:"ft"});expandTrip(false);
  if(ownMode()){
   state.ownKm=0;state.ownKmh=0;for(const id of ["ownName",...manualFields])el(id).value="";
@@ -2517,15 +2629,11 @@ function reserveUI(){
   const destXY=projected(state.dest.point),orgXY=projected(state.origin.point);
   const old=panel.getBoundingClientRect(),edge=el("mapFooter").getBoundingClientRect().left-mapRect.left;
   const meets=(x,y)=>[destXY,orgXY].some(q=>q&&q[0]>x-49&&q[0]<x+old.width+49&&q[1]>y-34&&q[1]<y+old.height+34);
-  let where="";
   const narrow=matchMedia("(max-width:760px)").matches;
   const y=view.h-edge-(narrow?(el("panel").classList.contains("expanded")&&window.innerHeight<=900?0:43):52)-old.height;
-  if(meets(edge,y)){
-   const right=view.w-edge-old.width;
-   if(right>edge&&y>el("tools").getBoundingClientRect().bottom-mapRect.top+6&&!meets(right,y))where="atRight";
-   else if(view.h>old.height+172&&!meets(edge,edge+67))where="atTop";
-  }
-  panel.classList.toggle("atRight",where==="atRight");panel.classList.toggle("atTop",where==="atTop");
+  // The trip controls occupy the top left, so keep the summary on the bottom edge.
+  const right=view.w-edge-old.width;
+  panel.classList.toggle("atRight",meets(edge,y)&&right>edge&&y>el("tools").getBoundingClientRect().bottom-mapRect.top+6&&!meets(right,y));
  }
 
  for(const id of ["fields","trip","tools","scale","rings","compare","comparisonChoice","route"]){
@@ -2729,7 +2837,7 @@ function markScale(){
  if(v*5*pxPerUnit<maxPx)v*=5;else if(v*2*pxPerUnit<maxPx)v*=2;
  text("scaleText",fmt(v)+" "+primaryUnit());el("scaleLine").style.width=(v*pxPerUnit)+"px";
 }
-function drawLeg(path,{from,to,km}){
+function drawLeg(path,{from,to,km,required}){
  const a=from.point,b=to.point;
  if(km<.01)return;
  const line={type:"LineString",coordinates:[a,b]};
@@ -2741,8 +2849,8 @@ function drawLeg(path,{from,to,km}){
  }
  pen.save();
  pathGeo(pen,path,line,null,paint.routeEdge,4);
- if(beyond(km))pen.setLineDash([8,5]);
- pathGeo(pen,path,line,null,beyond(km)?(state.light?"#bb352e":"#ff8b79"):paint.route,2.2);
+ if(beyond(required))pen.setLineDash([8,5]);
+ pathGeo(pen,path,line,null,beyond(required)?(state.light?"#bb352e":"#ff8b79"):paint.route,2.2);
  pen.restore();
 }
 function stopMarker(place,i){

@@ -21,12 +21,23 @@ Unzip the [download](https://github.com/Hepper85/aircraft-range-map/archive/refs
 
 ## Route planner
 
+Choose **Trip type** and **Extra fuel reserve** in the aircraft panel. On a phone, open **Settings**.
+
+| Trip type | Map outline | Route check |
+| --- | --- | --- |
+| **One way** (default) | Range after reserve | Each leg is checked separately, assuming refueling at every stop. |
+| **Round trip** | Half the range after reserve | Fly back via the same stops in reverse order, without refueling. The summary includes both directions. |
+
+**Extra fuel reserve** defaults to **Off**. Choose **30, 45 or 60 minutes** to subtract the equivalent distance at each aircraft’s estimated cruise speed. This is an approximation, in addition to reserves already included by the manufacturer. It applies once per one-way leg or once for the whole round trip. It requires a cruise speed and is unavailable in Citation Ferry mode.
+
+For example, a **1,000 NM** range at **300 kt** with **30 minutes** of extra reserve leaves **850 NM** one way or **425 NM** each way without refueling.
+
 **Try it:** Leave the departure at Esbjerg (`EKEB`), choose **Vision Jet**, select **Plan route** and enter `KJFK`. The direct leg exceeds the aircraft’s range. Select **Fuel stops** to see a possible chain of shorter legs.
 
 - **Runways** filters airport searches, map labels and suggested stops. Set a minimum length in feet or meters and a surface. Both criteria must match the same runway. Physical length is not the available landing distance.
 - **Add stop** inserts a location before the destination. Select any row to change it, use the arrows to reorder stops, or reverse the entire route with the swap button.
-- **Fuel stops** keeps manual stops and looks for scheduled-service airports on each leg beyond range. It uses paved runways by default, prioritizes fewer stops and rejects proposed detours above 50%. Run it again after changing aircraft or filters.
-- **Fit route** closes the itinerary and frames the route. Red dashed segments exceed the first aircraft’s range. Each leg assumes a full range reset. Total time excludes ground stops.
+- **Fuel stops** keeps manual stops and looks for scheduled-service airports on each one-way leg beyond the adjusted range. It uses paved runways by default, prioritizes fewer stops and rejects proposed detours above 50%. Run it again after changing aircraft, reserve or filters. In round-trip mode, existing stops are retained without refueling and new suggestions are disabled.
+- **Fit route** closes the itinerary and frames the route. Red dashes mark legs beyond the first aircraft’s range or, on a round trip, where the cumulative outbound distance exceeds the return radius. Time rings show outbound time. Total time excludes ground stops.
 
 > **Fuel availability is unverified.** Suggestions are based on distance, scheduled service and runway data. They do not confirm fuel, airport access or operational suitability.
 
@@ -40,7 +51,7 @@ Unzip the [download](https://github.com/Hepper85/aircraft-range-map/archive/refs
 | Cirrus | G3 Vision Jet (SF50) | 1,275 NM maximum range at 55% power; adjustable speed for time estimates |
 | Custom | Your own aircraft | Range and optional cruise speed |
 
-The Vision Jet’s maximum cruise speed of 317 kt and its maximum range describe different power settings. The speed slider changes flight times, not range.
+The Vision Jet’s maximum cruise speed of 317 kt and its maximum range describe different power settings. The speed slider changes flight times and the extra reserve estimate, not the published range.
 
 ## Map views
 
