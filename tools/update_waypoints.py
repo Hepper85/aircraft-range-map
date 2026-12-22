@@ -1,4 +1,4 @@
-"""Build the offline search index from FAA FIX, OurAirports, Global Aviation Waypoints and FRA."""
+"""Build the offline search index from FAA FIX, Canadian DAH, OurAirports, GWA and FRA."""
 import base64
 import csv
 import io
@@ -11,6 +11,8 @@ import zipfile
 import zlib
 from collections import Counter, defaultdict
 from pathlib import Path
+
+from pypdf import PdfReader
 
 
 # EUROCONTROL's "Loc. indicators" are airspace identifiers, not countries.
@@ -62,12 +64,37 @@ def fra_points(path):
         yield code, lat, lon, "/".join(sorted(areas)), kinds.get((code, lat, lon), "")
 
 
-def build(fix, navaids, worldwide, fra):
+def canadian_fixes(path):
+    # TP 1820E issue 324, printed pages 17–21. Layout mode keeps the
+    # initial letters in the two-column table attached to their identifiers.
+    pdf = PdfReader(path)
+    pages = [page.extract_text(extraction_mode="layout") for page in pdf.pages[19:24]]
+    section = re.split(r"2\.2\s+INTERSECTION/FIX COORDINATES", "\n".join(pages))
+    if len(section) != 2 or "3. DESIGNATION" not in pdf.pages[24].extract_text():
+        raise ValueError("Check DAH section 2.2 page boundaries")
+    pattern = re.compile(
+        r'''([A-Za-z]{5}),\s*([A-Z]{2})[ .]+N(\d{2})°(\d{2})'(\d{2}(?:\.\d+)?)"\s*'''
+        r'''W(\d{3})°(\d{2})'(\d{2}(?:\.\d+)?)"'''
+    )
+    entries = pattern.findall(section[1])
+    if not entries or len(entries) * 2 != section[1].count("°"):
+        raise ValueError("Incomplete DAH coordinate extraction")
+
+    def degrees(d, m, s):
+        if int(m) >= 60 or float(s) >= 60:
+            raise ValueError(f"Invalid DAH coordinate: {d} {m} {s}")
+        return int(d) + int(m) / 60 + float(s) / 3600
+
+    for code, province, a, b, c, d, e, f in entries:
+        yield code.upper(), degrees(a, b, c), -degrees(d, e, f), province
+
+
+def build(fix, dah, navaids, worldwide, fra):
     by_code = defaultdict(list)
 
     def add(code, lat, lon, area, source, kind=""):
         lat, lon = round(float(lat), 6), round(float(lon), 6)
-        if not re.fullmatch("[A-Z0-9]{1,6}", code) or not (-90 <= lat <= 90 and -180 <= lon <= 180):
+        if not re.fullmatch("[A-Z0-9]{1,10}", code) or not (-90 <= lat <= 90 and -180 <= lon <= 180):
             return
         # Preserve reused identifiers in different areas. A near-duplicate
         # keeps the first source's position; never average coordinates.
@@ -76,10 +103,28 @@ def build(fix, navaids, worldwide, fra):
                 return
         by_code[code].append([code, lon, lat, area, source, kind])
 
+    def check(label, points):
+        missing = [code for code, lat, lon, *_ in points
+                   if not any(nearby(lat, lon, y, x) for _, x, y, *_ in by_code[code])]
+        if not points or missing:
+            raise ValueError(f"Check {label} input: {len(points)} positions, missing {missing}")
+        print(f"Matched {len(points)} {label} positions within 1 NM")
+
+    us = []
     with zipfile.ZipFile(fix) as archive, archive.open("FIX_BASE.csv") as data:
         for r in csv.DictReader(io.TextIOWrapper(data, encoding="latin-1")):
-            if r["FIX_USE_CODE"].strip() != "VFR":
-                add(r["FIX_ID"], r["LAT_DECIMAL"], r["LONG_DECIMAL"], r["COUNTRY_CODE"], "FAA")
+            use = r["FIX_USE_CODE"].strip()
+            if use == "VFR":
+                continue
+            point = r["FIX_ID"], float(r["LAT_DECIMAL"]), float(r["LONG_DECIMAL"])
+            add(*point, r["COUNTRY_CODE"], "FAA", "Reporting point" if use == "RP" else "")
+            if r["COUNTRY_CODE"] == "US":
+                us.append(point)
+    check("US FAA non-VFR", us)
+    canada = list(canadian_fixes(dah))
+    for code, lat, lon, province in canada:
+        add(code, lat, lon, "CA", "DAH", f"Fix · {province}")
+    check("Canadian DAH section 2.2", canada)
     with open(navaids, encoding="utf-8-sig", newline="") as data:
         for r in csv.DictReader(data):
             add(r["ident"], r["latitude_deg"], r["longitude_deg"], r["iso_country"], "OA", r["type"])
@@ -89,18 +134,14 @@ def build(fix, navaids, worldwide, fra):
     points = list(fra_points(fra))
     for code, lat, lon, area, kind in points:
         add(code, lat, lon, area, "FRA", kind)
-    missing = [code for code, lat, lon, *_ in points
-               if not any(nearby(lat, lon, y, x) for _, x, y, *_ in by_code[code])]
-    if not points or missing:
-        raise ValueError(f"Check EU FRA input: {len(points)} positions, missing {missing}")
-    print(f"Matched {len(points)} EU FRA positions within 1 NM")
+    check("EU FRA", points)
     return sorted(p for group in by_code.values() for p in group)
 
 
 if __name__ == "__main__":
     index = build(*sys.argv[1:])
     counts = Counter(p[4] for p in index)
-    if set(counts) != {"FAA", "OA", "GWA", "FRA"}:
+    if set(counts) != {"FAA", "DAH", "OA", "GWA", "FRA"}:
         raise ValueError(f"Check source files: {counts}")
     path = Path(__file__).resolve().parents[1] / "index.html"
     payload = json.dumps(index, separators=(",", ":")).encode()
