@@ -2,11 +2,11 @@
 
 # Aircraft Range Map
 
-Compare eight aircraft, filter airports by runway and explore multi-stop routes on an interactive globe.
+Compare eight aircraft and explore routes with waypoints, landings and fuel stops on an offline globe.
 
 **[Open the map](https://hepper85.github.io/aircraft-range-map/)** · [Offline download](https://github.com/Hepper85/aircraft-range-map/archive/refs/heads/main.zip) · [Route planner](#route-planner) · [Aircraft](#aircraft)
 
-![Daher TBM 960 and Pilatus PC-12 compared on a route from Esbjerg to New York with suggested stops in Keflavík and Goose Bay.](docs/aircraft-range-map.webp)
+![Daher TBM 960 and Pilatus PC-12 compared on a flight from Esbjerg to Copenhagen via the ABINO and ODDON waypoints.](docs/aircraft-range-map.webp)
 
 </div>
 
@@ -17,9 +17,18 @@ Unzip the [download](https://github.com/Hepper85/aircraft-range-map/archive/refs
 1. **Pick a departure.** Click the globe or search by city, airport, ICAO or IATA code, or coordinates.
 2. **Choose an aircraft.** Adjust the available load and cruise settings. On a phone, open **Settings** first.
 3. **Compare ranges.** The solid outline belongs to the first aircraft. Long dashes show the second aircraft’s range. The smaller time rings apply to the first aircraft.
-4. **Plan a route.** Select **Plan route** and enter a destination. Open the leg count to view distances, estimated flight times and runway details.
+4. **Plan a route.** Select **Plan route** and enter a destination. With Esbjerg as the departure, try `EKEB ABINO ODDON EKCH` and press Enter to fly via two waypoints to Copenhagen.
 
 ## Route planner
+
+### Waypoints and landings
+
+- **Add waypoint** inserts a flyover before the destination. Enter a waypoint or navaid identifier, multiple codes such as `ABINO ODDON`, or a custom position such as `WP1 55.40, 8.20`. Flyovers do not reset range. When a code has several matches, check the positions and select one. A sequence with missing or ambiguous codes is rejected as a whole.
+- **Choose on map** lets you click a point. Zoom in to see a selection of named fixes. Turn on **Waypoints & navaids** in the globe menu to keep the labels visible.
+- **Drag a route line** to insert a waypoint. Drag a turquoise diamond to move it. Dropping on a named fix uses its position; dropping elsewhere creates a custom coordinate.
+- **Add stop** inserts a landing. Open the leg count to edit, reorder or remove points. Each segment shows its distance, initial true course (°T) and estimated flight time. An entire flight between landings counts as one leg.
+
+### Range and fuel
 
 Choose **Trip type** and **Extra fuel reserve** in the aircraft panel. On a phone, open **Settings**.
 
@@ -35,8 +44,7 @@ For example, a **1,000 NM** range at **300 kt** with **30 minutes** of extra res
 **Try it:** Leave the departure at Esbjerg (`EKEB`), choose **Vision Jet**, select **Plan route** and enter `KJFK`. The direct leg exceeds the aircraft’s range. Select **Fuel stops** to see a possible chain of shorter legs.
 
 - **Runways** filters airport searches, map labels and suggested stops. Set a minimum length in feet or meters and a surface. Both criteria must match the same runway. Physical length is not the available landing distance.
-- **Add stop** inserts a location before the destination. Select any row to change it, use the arrows to reorder stops, or reverse the entire route with the swap button.
-- **Fuel stops** keeps manual stops and looks for scheduled-service airports on each one-way leg beyond the adjusted range. It uses paved runways by default, prioritizes fewer stops and rejects proposed detours above 50%. Run it again after changing aircraft, reserve or filters. In round-trip mode, existing stops are retained without refueling and new suggestions are disabled.
+- **Fuel stops** keeps manual stops and waypoints in order and looks for scheduled-service airports on each one-way leg beyond the adjusted range. It uses paved runways by default, prioritizes fewer stops and rejects proposed detours above 50%. Run it again after changing aircraft, reserve or filters. In round-trip mode, existing stops are retained without refueling and new suggestions are disabled.
 - **Fit route** closes the itinerary and frames the route. Red dashes mark legs beyond the first aircraft’s range or, on a round trip, where the cumulative outbound distance exceeds the return radius. Time rings show outbound time. Total time excludes ground stops.
 
 > **Fuel availability is unverified.** Suggestions are based on distance, scheduled service and runway data. They do not confirm fuel, airport access or operational suitability.
@@ -85,5 +93,20 @@ All three views use the same great-circle calculations. The map switches to the 
 Range figures come from Pilatus, [Daher](https://www.tbm.aero/page/tbm960), Textron Aviation, Embraer and [Cirrus](https://cirrusaircraft.com/aircraft/vision-jet/). Geography and terrain come from [Natural Earth](https://www.naturalearthdata.com/) and [World Atlas](https://github.com/topojson/world-atlas). Open **About the calculations** in the app for the sources, assumptions and third-party licenses.
 
 The [OurAirports](https://ourairports.com/data/) runway snapshot includes 35,906 runways at 30,429 airports. Airports without matching data are omitted when filtering. To refresh the embedded index, download `airports.csv` and `runways.csv` from OurAirports and run `python3 tools/update_runways.py airports.csv runways.csv`. The script uses the Python standard library. The map itself runs entirely in the browser.
+
+### Waypoint coverage
+
+The offline index contains **124,906 positions**, including radio navaids and reporting points. Coverage varies by region. For Denmark, **237 of 250 (94.8%)** IFR significant points in [Naviair ENR 4.4, section 1](https://aim.naviair.dk/media/files/rrti13uyaia/EK_ENR_4_4_en.pdf) matched by identifier within 1 NM in the December 22, 2026 check. This measures Danish coverage only. It does not certify accuracy or route validity.
+
+| Source | Snapshot | Positions retained |
+| --- | --- | ---: |
+| [FAA NASR FIX](https://www.faa.gov/air_traffic/flight_info/aeronav/aero_data/NASR_Subscription/2026-11-26/) excluding VFR-coded fixes | Nov 26, 2026 | 69,409 |
+| [OurAirports navaids](https://ourairports.com/data/) | Dec 22, 2026 | 10,632 |
+| [Global Aviation Waypoints](https://github.com/FayyazAK/Global-Aviation-Waypoints/tree/09f69d391125a04141a850a6c034b64b42ca023c) by Fayyaz Ali Khan, derived from OpenNav | Dec 2024 | 44,852 |
+| [© EUROCONTROL FRA](https://www.eurocontrol.int/publication/free-route-airspace-fra-points-list-ecac-area), additional positions in Copenhagen FIR | Nov 26, 2026 | 13 |
+
+`python3 tools/update_waypoints.py fix.zip navaids.csv global_aviation_waypoints.csv fra.xlsx` rebuilds the embedded index using the source files in table order. The script skips malformed rows and merges nearby positions with the same identifier, preferring earlier sources. Check the source dates and coverage when refreshing the snapshot.
+
+The index is not a current global AIRAC database. Lines connect points by great-circle segments; the map does not check ATS airways, procedures, airspace restrictions or NOTAMs.
 
 > **For reference only.** The map does not account for actual weather, routing or runway suitability. Do not use it for flight planning or navigation.
