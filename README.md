@@ -96,14 +96,17 @@ The [OurAirports](https://ourairports.com/data/) runway snapshot includes 35,906
 
 ### Waypoint coverage
 
-The offline index contains **124,906 positions**, including radio navaids and reporting points. Coverage varies by region. For Denmark, **237 of 250 (94.8%)** IFR significant points in [Naviair ENR 4.4, section 1](https://aim.naviair.dk/media/files/rrti13uyaia/EK_ENR_4_4_en.pdf) matched by identifier within 1 NM in the December 22, 2026 check. This measures Danish coverage only. It does not certify accuracy or route validity.
+The offline index contains **126,992 positions**, including radio navaids and reporting points. Coverage checks match an identifier and a position within 1 NM:
+
+- **EU Free Route Airspace:** 5,411 of 5,411 positions in the [EUROCONTROL AIRAC 2612 list](https://www.eurocontrol.int/sites/default/files/2026-10/eurocontrol-airac-2612-fra-points-26-nov-2026.xlsx) associated with at least one EU airspace identifier. The check excludes withdrawn rows and counts each distinct code and coordinate pair once. Nearby variants can match a single map entry. FRA points are a subset of IFR points.
+- **Denmark:** 237 of 250 (94.8%) IFR significant points in [Naviair ENR 4.4, section 1](https://aim.naviair.dk/media/files/rrti13uyaia/EK_ENR_4_4_en.pdf) in the December 22, 2026 check.
 
 | Source | Snapshot | Positions retained |
 | --- | --- | ---: |
 | [FAA NASR FIX](https://www.faa.gov/air_traffic/flight_info/aeronav/aero_data/NASR_Subscription/2026-11-26/) excluding VFR-coded fixes | Nov 26, 2026 | 69,409 |
 | [OurAirports navaids](https://ourairports.com/data/) | Dec 22, 2026 | 10,632 |
-| [Global Aviation Waypoints](https://github.com/FayyazAK/Global-Aviation-Waypoints/tree/09f69d391125a04141a850a6c034b64b42ca023c) by Fayyaz Ali Khan, derived from OpenNav | Dec 2024 | 44,852 |
-| [© EUROCONTROL FRA](https://www.eurocontrol.int/publication/free-route-airspace-fra-points-list-ecac-area), additional positions in Copenhagen FIR | Nov 26, 2026 | 13 |
+| [Global Aviation Waypoints](https://github.com/FayyazAK/Global-Aviation-Waypoints/tree/09f69d391125a04141a850a6c034b64b42ca023c) by Fayyaz Ali Khan, derived from OpenNav | Dec 2024 | 44,853 |
+| [© EUROCONTROL FRA](https://www.eurocontrol.int/publication/free-route-airspace-fra-points-list-ecac-area), additional positions in EU airspaces | Nov 26, 2026 | 2,098 |
 
 `python3 tools/update_waypoints.py fix.zip navaids.csv global_aviation_waypoints.csv fra.xlsx` rebuilds the embedded index using the source files in table order. The script skips malformed rows and merges nearby positions with the same identifier, preferring earlier sources. Check the source dates and coverage when refreshing the snapshot.
 
