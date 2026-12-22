@@ -672,7 +672,13 @@ noscript{position:fixed;inset:0;background:#fff;text-align:center;padding-top:40
 #finder.fixSearch .resultLabel small{white-space:normal}
 #finder.fixSearch .resultCodes{color:#08656a}
 #finder.fixSearch #findTitle{line-height:1.4;overflow-wrap:anywhere}
-#finder.fixSearch{max-height:calc(100dvh - 100px);overflow:auto}
+#finder.fixSearch,#finder.destSearch{max-height:calc(100dvh - 100px);overflow:auto}
+.autoRow{display:flex;align-items:center;gap:7px;cursor:pointer;font-size:12px;font-weight:620;color:#08656a;line-height:1.35;padding:9px 3px;border-bottom:1px solid #e2e8ef}
+.autoRow input{margin:0;accent-color:#087a76;width:16px;height:16px;flex:none}
+.autoRow small{margin-left:auto;font-size:11px;font-weight:490;color:#526984;text-align:right}
+#finder .autoRow{padding-inline:9px}
+#finder .autoRow small{max-width:51%}
+#tripList .autoFix{background:#087a76;color:white;border-color:#087a76}
 #tripBar #fuelStops{color:white;background:#125cd9}
 #tripBar button:hover,#tripList button:hover{filter:brightness(.93);background-color:#edf3fb}
 #tripBody{border-top:1px solid #e2e8ef;padding:0 11px;overflow:auto;max-height:clamp(160px,100dvh - 340px,640px)}
@@ -1304,6 +1310,7 @@ noscript{position:fixed;inset:0;background:#fff;text-align:center;padding-top:40
     <span id="noFuel" hidden>No refueling</span>
    </div>
    <div id="tripBody" hidden>
+    <label class="autoRow"><input type="checkbox" id="autoWaypoints">Auto waypoints<small id="autoSummary" role="status"></small></label>
     <p id="fuelNote" role="status" hidden></p>
     <div id="tripList"></div>
     <div id="returnSummary" hidden><span></span><small></small></div>
@@ -1314,6 +1321,7 @@ noscript{position:fixed;inset:0;background:#fff;text-align:center;padding-top:40
   <div id="finder" hidden>
     <div class="inputBar"><svg><use href="#i-search"/></svg><input id="query" type="text" placeholder="City, airport, code or coordinates" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="options" aria-label="Search for a location" autocomplete="off" spellcheck="false"><button class="iconbtn" id="closeFinder" aria-label="Close search"><svg><use href="#i-close"/></svg></button></div>
     <button id="filterSummary" hidden><span></span><svg><use href="#i-down"/></svg></button>
+    <label class="autoRow" id="planAutoRow" hidden><input type="checkbox" id="planAuto">Auto waypoints<small>Nearby fixes · direct where unavailable</small></label>
     <p id="fixHelp" hidden>Fly over without refueling. Enter a code, a series like <b>MIKRO ANESI</b>, or coordinates. Partial offline data · not for navigation.</p>
     <div id="findTitle" role="status"></div><div id="options" role="listbox" aria-label="Search results"></div>
     <button id="pickMap"><svg><use href="#i-target"/></svg>Choose on map</button>
@@ -1370,10 +1378,12 @@ noscript{position:fixed;inset:0;background:#fff;text-align:center;padding-top:40
  <p>Choose an airport, city or point on the map as your departure. Search by name, ICAO or IATA code, or coordinates such as <b>55.526, 8.553</b>. Drag to move the map. Zoom with the mouse wheel, two fingers or the + and − buttons.</p>
   <p>Select <b>Plan route</b> and choose a destination. Click the map to change it. Use <b>Add stop</b> to insert a landing before the destination. Open the leg count to change, reorder or remove points. The swap button reverses the whole route.</p>
   <h3>Waypoints and navaids</h3>
+  <p>Turn on <b>Waypoints</b>, select <b>Plan route</b> and enter <b>EKEB EKCH</b>. <b>Auto waypoints</b> picks named fixes near the direct track between your stops. Gaps without suitable fixes stay direct. These are geometric estimates, not validated IFR routes.</p>
+  <p>Use <b>Auto waypoints</b> in the destination search or itinerary to override the map switch for this trip. Turning it off removes only automatic flyovers. Pasted routes with explicit waypoints keep your exact sequence until you enable automatic routing.</p>
   <p>Paste <b>EKEB MIKRO ANESI EGLL</b> into <b>Plan route</b>. Alternatively, choose London first, then use <b>Add waypoint</b> to enter <b>MIKRO ANESI</b>. A waypoint is a flyover: it changes the route without resetting range or adding a landing. The itinerary shows distance, initial true course (°T) and flight time between points.</p>
   <p>Position checks matched 68,734 US FAA fixes excluding VFR-coded entries, 507 Canadian intersections and fixes in DAH section 2.2, and 5,411 EU Free Route Airspace positions by identifier within 1 NM. These checks cover specific lists. The Canadian list contains only fixes used to designate airspace.</p>
   <p>Check the position for reused codes. If a sequence contains an unknown or ambiguous code, nothing is added. Enter individual coordinates such as <b>55.40, 8.20</b>, optionally preceded by a name like <b>WP1</b>, for a custom waypoint.</p>
-  <p>Use <b>Waypoints</b> at the bottom of the map to show or hide nearby fixes and navaids. Adjust <b>Waypoint density</b> in the globe menu or zoom in to see more labels. Drag a route line to insert a flyover or drag a turquoise diamond to move it. To hide the diamonds and their labels separately, turn off <b>Route waypoint markers</b> in the globe menu. These display settings leave the route and its calculations intact.</p>
+  <p>Adjust <b>Waypoint density</b> in the globe menu or zoom in to see more labels. Drag a route line to insert a flyover or drag a turquoise diamond to move it. Closely spaced auto waypoints appear as dots. Turn off <b>Route waypoint markers</b> to hide route markers without changing the route.</p>
   <p>The summary shows total distance and approximate airborne time, excluding ground time. The rings stay centered on the first departure. <b>Fit route</b> shows the full itinerary; the crosshair centers on the departure.</p>
   <h3>Trip type and extra fuel reserve</h3>
   <p><b>One way</b> checks each leg separately, assuming refueling at each stop. Red dashes mark legs that exceed the available range.</p>
@@ -2077,12 +2087,14 @@ function applyFilters(next){
  hide("filterSummary",!active);
  const before=state.stops.length;
  state.stops=state.stops.filter(p=>!p.suggested||airportAllowed(p.index));
- fuelMessage=before!==state.stops.length?"Suggestions outside your filters were removed."+(state.roundTrip?"":" Select Fuel stops to recalculate."):"";
+ const removed=before!==state.stops.length;
+ if(removed)rebuildWaypoints();
+ fuelMessage=removed?"Suggestions outside your filters were removed."+(state.roundTrip?"":" Select Fuel stops to recalculate."):"";
  showLocations();
- if(before!==state.stops.length){expandTrip(true);fitRoute()}else drawLater(false);
+ if(removed){expandTrip(true);fitRoute()}else drawLater(false);
  if(filterReturn){
   const role=filterReturn;filterReturn=null;
-  if(!role.includes(":")||before===state.stops.length)openSearch(role);
+  if(!role.includes(":")||!removed)openSearch(role);
  }
 }
 el("runwayBtn").onclick=()=>toggleFilters(el("runwayPanel").hidden);
@@ -2094,10 +2106,105 @@ document.addEventListener("pointerdown",e=>{
  if(!el("runwayPanel").hidden&&!e.target.closest("#runwayBtn,#runwayPanel"))toggleFilters(false);
 });
 
+const unitVector=([lon,lat])=>[Math.cos(lat*rad)*Math.cos(lon*rad),Math.cos(lat*rad)*Math.sin(lon*rad),Math.sin(lat*rad)];
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+
+// Follow the waypoint layer until the planner makes an explicit route choice.
+// The temporary layer shown by the map picker never turns on routing.
+let autoPreference=null,fixVectors=null;
+const omittedFixes=new Set();
+const autoRouting=()=>autoPreference??(waypointVisibility===true);
+const fixedPoints=()=>routePoints().filter(p=>!p.automatic);
+const pathLength=points=>points.reduce((km,p,i)=>i?km+dist(points[i-1].point,p.point):km,0);
+function waypointVectors(){
+ const rows=fixes(),vectors=new Float64Array(rows.length*3);
+ rows.forEach(([,lon,lat],i)=>vectors.set(unitVector([lon,lat]),i*3));
+ return vectors;
+}
+function autoSegment(from,to,used){
+ const length=dist(from.point,to.point),arc=length/R;
+ if(length<12*NM||Math.PI-arc<1e-6)return [];
+ // Project each fix onto the great circle. The tangent gives signed progress
+ // even at the date line; the normal measures distance across the track.
+ const start=unitVector(from.point),end=unitVector(to.point);
+ const normal=cross(start,end).map(v=>v/Math.sin(arc)),tangent=cross(normal,start);
+ const count=clamp(Math.round(length/(65*NM)),1,16),spacing=length/(count+1);
+ const width=Math.min(25*NM,spacing*.22),threshold=Math.sin(width/R);
+ const slots=new Array(count),rows=fixes(),vectors=(fixVectors??=waypointVectors());
+ for(let i=0;i<rows.length;i++){
+  const x=vectors[3*i],y=vectors[3*i+1],z=vectors[3*i+2];
+  const offset=Math.abs(x*normal[0]+y*normal[1]+z*normal[2]);
+  if(offset>threshold)continue;
+  const along=R*Math.atan2(x*tangent[0]+y*tangent[1]+z*tangent[2],x*start[0]+y*start[1]+z*start[2]);
+  if(along<spacing*.4||along>length-spacing*.4)continue;
+  const row=rows[i],code=row[0];
+  if(used.has(code))continue;
+  const slot=clamp(Math.round(along/spacing),1,count);
+  const score=offset/threshold+Math.abs(along/spacing-slot)+(/^[A-Z]{5}$/.test(code)?0:.2);
+  if(!slots[slot-1]||score<slots[slot-1].score)slots[slot-1]={row,score,along};
+ }
+ const path=[from];
+ let last=0;
+ for(const candidate of slots){
+  if(!candidate||candidate.along-last<spacing*.4||used.has(candidate.row[0]))continue;
+  const p={...asFix(candidate.row),automatic:true};
+  path.push(p);used.add(p.code);last=candidate.along;
+ }
+ path.push(to);
+ trimAutomatic(path,length*1.03);
+ return path.slice(1,-1);
+}
+// Remove the costliest optional detours first. Never drop a user point or
+// turn a feasible fuel-stop suggestion into an out-of-range flight.
+function trimAutomatic(path,limit){
+ while(pathLength(path)>limit+1e-8){
+  let worst=-1,extra=-Infinity;
+  for(let i=1;i<path.length-1;i++){
+   if(!path[i].automatic)continue;
+   const a=path[i-1].point,b=path[i].point,c=path[i+1].point;
+   const cost=dist(a,b)+dist(b,c)-dist(a,c);
+   if(cost>extra){extra=cost;worst=i}
+  }
+  if(worst<0)break;
+  path.splice(worst,1);
+ }
+}
+function rebuildWaypoints(limit=Infinity){
+ if(!state.dest)return;
+ const points=fixedPoints();
+ if(!autoRouting()){state.stops=points.slice(1,-1);return}
+ const used=new Set([...omittedFixes,...points.map(p=>p.code)]),via=[];
+ if(!state.roundTrip&&points.some(p=>p.suggested))limit=rangeKm();
+ let flight=[state.origin];
+ for(let i=1;i<points.length;i++){
+  const p=points[i];
+  flight.push(...autoSegment(points[i-1],p,used),p);
+  if(!p.flyover){
+   if(Number.isFinite(limit))trimAutomatic(flight,limit);
+   via.push(...flight.slice(1));
+   flight=[p];
+  }
+ }
+ state.stops=via.slice(0,-1);
+}
+function refreshAutoRoute(){
+ omittedFixes.clear();
+ el("planAuto").checked=autoRouting();
+ if(!state.dest)return;
+ fuelMessage="";
+ rebuildWaypoints();
+ showRoute();
+ if(!searchFor&&!pickField)expandTrip(true);
+ fitRoute();
+}
+el("planAuto").onchange=el("autoWaypoints").onchange=e=>{
+ autoPreference=e.target.checked;
+ refreshAutoRoute();
+ if(searchFor)el("query").focus({preventScroll:true});
+};
 // Search scheduled-service airports in increasing numbers of stops. Within a
 // level, favor shorter detours and balanced legs. A unit-vector dot product
 // rejects out-of-range edges cheaply, including routes across the date line.
-const unitVector=([lon,lat])=>[Math.cos(lat*rad)*Math.cos(lon*rad),Math.cos(lat*rad)*Math.sin(lon*rad),Math.sin(lat*rad)];
 function fuelCandidates(){
  const criteria={...filter,surface:filter.surface||"Paved"},list=[];
  for(let i=0;i<ports.length;i++){
@@ -2160,7 +2267,7 @@ function suggestFuel(){
  if(state.roundTrip)return;
  const limit=rangeKm();
  if(!limit){fuelMessage=exhausted()?"No range left after reserve. Reduce the reserve first.":"Enter an aircraft range before looking for fuel stops.";showRoute();expandTrip(true);return}
- const fixed=routePoints().filter(p=>!p.suggested),via=[];
+ const fixed=fixedPoints().filter(p=>!p.suggested),via=[];
  let candidates,count=0,from=state.origin,flyovers=[];
  for(const {to,required:km} of routeLegs(fixed)){
   if(to.flyover){flyovers.push(to);continue}
@@ -2178,6 +2285,7 @@ function suggestFuel(){
   from=to;flyovers=[];
  }
  state.stops=via;
+ rebuildWaypoints(limit);
  fuelMessage=count?"":"All planned legs are already within range. No extra stops needed.";
  showRoute();expandTrip(true);fitRoute();
 }
@@ -2186,8 +2294,9 @@ function expandTrip(open){
  if(open)el("tripBody").scrollTop=0;
  drawLater(false);
 }
-function updateStops(stops){
+function updateStops(stops,rebuild=true){
  state.stops=stops;fuelMessage="";pickField=null;hide("toast",true);
+ if(rebuild)rebuildWaypoints();
  showRoute();fitRoute();
 }
 el("tripToggle").onclick=()=>expandTrip(el("tripBody").hidden);
@@ -2195,11 +2304,16 @@ el("addStop").onclick=()=>openSearch("stop:"+state.stops.length);
 el("addWaypoint").onclick=()=>openSearch("fix:"+state.stops.length);
 el("fuelStops").onclick=suggestFuel;
 el("fitTrip").onclick=()=>{expandTrip(false);fitRoute()};
-el("clearStops").onclick=()=>updateStops([]);
+el("clearStops").onclick=()=>{autoPreference=false;updateStops([])};
 el("undoFuel").onclick=()=>updateStops(state.stops.filter(p=>!p.suggested));
 function renderTrip(legs){
  const n=legs.length,auto=state.stops.filter(p=>p.suggested).length,round=state.roundTrip;
  const count=legs.filter(l=>!l.to.flyover).length*tripFactor();
+ const generated=state.stops.filter(p=>p.automatic).length;
+ el("autoWaypoints").checked=autoRouting();
+ const extra=(legs[n-1].outbound-pathLength(fixedPoints()))*tripFactor()/(metric()?1:NM);
+ text("autoSummary",generated?generated+(generated===1?" fix":" fixes")+" · "+(extra<.1?"<0.1":"+"+extra.toFixed(1))+" "+primaryUnit():
+  autoRouting()?(state.stops.length?"No fixes added":"Direct · no suitable fixes"):"Off");
  hide("fuelStatus",!auto||round);hide("fuelStops",round);hide("noFuel",!round);
  text("legCount",count+(count===1?" leg":" legs"));
  hide("undoFuel",!auto);hide("clearStops",!state.stops.length||auto===state.stops.length);
@@ -2210,7 +2324,7 @@ function renderTrip(legs){
  el("fuelNote").classList.toggle("caution",!!auto||fuelMessage.includes("Route unchanged"));
  const reserve=reserveKm()?"Extra reserve: "+state.reserveMinutes+" min "+(round?"for the whole trip. ":"per leg. "):"";
  const hasFix=state.stops.some(p=>p.flyover);
- text("tripNote",(round?"Same route back without refueling. Time rings show outbound time. ":"Each landing resets range. "+(filter.surface?"":"Fuel suggestions use paved runways. "))+(hasFix?"Waypoints are flyovers. °T = initial true course. Partial data · not for navigation. ":"")+reserve+"Ground time excluded.");
+ text("tripNote",(generated?"Auto waypoints follow the direct track. Airways and airspace are not checked. ":"")+(round?"Same route back without refueling. Time rings show outbound time. ":"Each landing resets range. "+(filter.surface?"":"Fuel suggestions use paved runways. "))+(hasFix?"Waypoints are flyovers. °T = initial true course. Partial data · not for navigation. ":"")+reserve+"Ground time excluded.");
  hide("returnSummary",!round);
  if(round){
   const outbound=legs[n-1].outbound;
@@ -2231,10 +2345,10 @@ function renderTrip(legs){
   const row=document.createElement("div");row.className="tripRow";
   row.innerHTML='<button class="editPoint"><i></i><span><b></b><small></small></span></button>';
   const edit=row.firstChild,badge=edit.firstChild,info=edit.querySelector("small");
-  badge.className=p.flyover?"waypoint":p.suggested?"suggested":i?"stop":"";
+  badge.className=p.automatic?"waypoint autoFix":p.flyover?"waypoint":p.suggested?"suggested":i?"stop":"";
   badge.textContent=stop?i:i?"B":"A";
   edit.querySelector("b").textContent=(p.code?p.code+" · ":"")+p.name;
-  info.textContent=p.flyover?"Flyover · "+(p.source||"Custom"):(p.suggested?"Suggested · ":"")+runwayLabel(p);
+  info.textContent=p.flyover?(p.automatic?"Auto flyover · ":"Flyover · ")+(p.source||"Custom"):(p.suggested?"Suggested · ":"")+runwayLabel(p);
   info.classList.toggle("mismatch",p.type==="port"&&!airportAllowed(p.index));
   edit.title="Change "+p.name+" · "+p.detail+" · "+info.textContent;
   edit.onclick=()=>openSearch(stop?(p.flyover?"fix:":"stop:")+(i-1):i?"dest":"origin");
@@ -2245,8 +2359,13 @@ function renderTrip(legs){
     btn.disabled=delta<0&&i===1||delta>0&&i===n-1;
     btn.onclick=()=>{
      const stops=state.stops.slice(),[item]=stops.splice(i-1,1);
-     if(delta)stops.splice(i-1+delta,0,{...item,suggested:false});
-     updateStops(stops);
+     if(!delta&&item.automatic)omittedFixes.add(item.code);
+     if(delta){
+      const neighbour=delta<0?i-2:i-1;
+      if(stops[neighbour].automatic)stops[neighbour]={...stops[neighbour],automatic:false};
+      stops.splice(i-1+delta,0,{...item,suggested:false,automatic:false});
+     }
+     updateStops(stops,!!delta||!item.automatic);
     };
     row.append(btn);
    }
@@ -2369,6 +2488,8 @@ el("closeInfo").onclick=()=>el("about").close();
 el("about").addEventListener("click",e=>{if(e.target===el("about"))el("about").close()});
 function reset(){
  preferred="globe";
+ omittedFixes.clear();
+ autoPreference=null;
  setWaypointVisibility(null);
  el("fixDensity").value="1";
  el("routeFixLayer").checked=true;
@@ -2479,13 +2600,14 @@ function resolveSequence(codes,from,destination=null,origin=state.origin){
 }
 function waypointRoute(raw){
  const codes=raw.trim().toUpperCase().split(/[\s,→]+/);
- if(codes.length<3||!portIndex.has(codes[0]))return null;
+ if(codes.length<2||!portIndex.has(codes[0])||codes.length===2&&!portIndex.has(codes[1]))return null;
  const start=portIndex.get(codes.shift()),end=codes.pop(),index=portIndex.get(end);
  if(index===undefined||!airportAllowed(index)||!airportAllowed(start)){
   fixNotice=index===undefined?"Unknown destination: "+end:"Departure or destination outside runway filters.";
   return [];
  }
  const origin=port(start);
+ if(!codes.length)return [{type:"sequence",name:origin.code+" → "+end,detail:port(index).name,origin,destination:port(index),places:[]}];
  return resolveSequence(codes,origin.point,port(index),origin);
 }
 function lookup(raw){
@@ -2537,9 +2659,11 @@ function setActive(i,scroll){
 function fillChoices(){
  const raw=el("query").value;
  results=lookup(raw);const list=el("options");list.replaceChildren();
+ hide("planAutoRow",searchFor!=="dest"||!!results[0]?.places?.length);
+ el("planAuto").checked=autoRouting();
  const what=searchFor==="origin"?"departure":searchFor==="dest"?"destination":"stop";
  if(fixNotice)text("findTitle",fixNotice);
- else if(results[0]?.destination)text("findTitle","Via waypoints · partial data · not for navigation");
+ else if(results[0]?.destination)text("findTitle",results[0].places.length?"Via waypoints · partial data · not for navigation":"Choose route");
  else if(choosingFix()){
   text("findTitle",!results.length?"Not in this snapshot. Enter coordinates or choose on the map.":raw.trim()?"Choose a waypoint · check position":"Nearest to previous point");
  }else text("findTitle",!results.length?(filtering()?"No matching airports. Try changing the runway filters.":"No locations found. Try a code or choose on the map."):raw.trim()?"Choose "+what:filtering()||what==="stop"?"Nearby airports · Choose "+what:"Quick picks for "+what);
@@ -2588,21 +2712,31 @@ function choose(place,field,fromMap=false){
  if(!field)return;
  pickField=null;hide("toast",true);text("coord","");fuelMessage="";
  if(field==="dest"&&place.destination){
+  omittedFixes.clear();
   state.origin=place.origin;state.stops=place.places;state.dest=place.destination;state.measure=true;
+  if(place.places.length)autoPreference=false;
+  rebuildWaypoints();
   closeSearch();expandTrip(true);fitRoute();return;
  }
  if(field.startsWith("stop:")||field.startsWith("fix:")){
   const i=Number(field.split(":")[1]);
   if(!state.dest||i>state.stops.length)return;
   const items=field.startsWith("fix:")?place.places||[flyover(place)]:[place];
-  state.stops.splice(i,1,...items);closeSearch();expandTrip(true);fitRoute();
-  const row=el("tripList").querySelectorAll(".tripRow")[i+items.length];
+  if(items[0].flyover&&!autoRouting())autoPreference=false;
+  if(state.stops[i]?.automatic)omittedFixes.add(state.stops[i].code);
+  state.stops.splice(i,1,...items);
+  rebuildWaypoints();
+  closeSearch();expandTrip(true);fitRoute();
+  const row=el("tripList").querySelectorAll(".tripRow")[state.stops.indexOf(items[items.length-1])+1];
   if(row)el("tripBody").scrollTop+=Math.max(0,row.getBoundingClientRect().bottom-el("tripBody").querySelector(".actions").getBoundingClientRect().top+8);
   return;
  }
+ omittedFixes.clear();
  state[field]=place;
  if(field==="dest")state.measure=true;
+ rebuildWaypoints();
  closeSearch();
+ if(state.dest&&autoRouting())expandTrip(true);
  if(field==="origin"){
   if(state.dest)fitRoute();else fitOrigin(fromMap&&view.scale>fitScale()*1.25);
  }else if(!fromMap||state.stops.length||!onScreen(state.origin.point))fitRoute();
@@ -2630,6 +2764,8 @@ el("pickMap").onclick=()=>{
 };
 el("measure").onclick=()=>{state.measure=true;showLocations();openSearch("dest")};
 function endMeasure(){
+ omittedFixes.clear();
+ autoPreference=null;
  state.measure=false;state.dest=null;state.stops=[];fuelMessage="";pickField=null;expandTrip(false);hide("toast",true);closeSearch();fitOrigin();
 }
 el("endMeasure").onclick=endMeasure;
@@ -2729,8 +2865,14 @@ el("reliefLayer").onchange=el("gridLayer").onchange=()=>drawLater(true);
 // Show nearby fixes temporarily in the picker until the user chooses a setting.
 let waypointVisibility=null;
 function setWaypointVisibility(visible){
+ const before=autoRouting();
  waypointVisibility=visible;
  syncWaypointSwitch();
+ if(visible!==null&&before!==autoRouting()){
+  // Keep the index being edited stable while picking an intermediate point.
+  if((searchFor||pickField)?.includes(":"))autoPreference=before;
+  else refreshAutoRoute();
+ }
  drawLater(false);
 }
 function syncWaypointSwitch(){
@@ -3233,10 +3375,14 @@ function drawLeg(path,{from,to,km,required},index){
  pathGeo(pen,path,line,null,beyond(required)?(state.light?"#bb352e":"#ff8b79"):paint.route,2.2);
  pen.restore();
 }
-function stopMarker(place,i){
+function stopMarker(place,i,positions){
  if(place.flyover&&!el("routeFixLayer").checked&&place!==bend?.place)return;
- const q=projected(place.point);if(!q)return;
+ const q=positions[i+1];if(!q)return;
  const [x,y]=q,r=small()?9:11;
+ if(place.automatic&&positions.some(p=>p&&p!==q&&Math.hypot(x-p[0],y-p[1])<2*r+4)){
+  dot(x,y,3,"#8af4e7","#075562",1.3);
+  reserve(x-4,y-4,8,8);return;
+ }
  if(place.flyover){
   pen.save();pen.translate(x,y);pen.rotate(Math.PI/4);
   pill(-r*.84,-r*.84,r*1.68,r*1.68,3,"#8af4e7","#075562");pen.restore();
@@ -3269,7 +3415,8 @@ function drawOverlay(){
   for(const p of [state.origin,state.dest]){
    const q=projected(p.point);if(q)reserve(q[0]-17,q[1]-17,34,34);
   }
-  points.slice(1,-1).forEach(stopMarker);
+  const positions=points.map(p=>projected(p.point));
+  for(let i=1;i<points.length-1;i++)stopMarker(points[i],i-1,positions);
  }
  marker(state.origin,true);
  if(state.dest)marker(state.dest,false);
@@ -3299,7 +3446,6 @@ function camera(rot){
  const ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b),cc=Math.cos(c),sc=Math.sin(c);
  return [[cb*ca,-cb*sa,-sb],[cc*sa-sc*sb*ca,cc*ca+sc*sb*sa,-sc*cb],[sc*sa+cc*sb*ca,sc*ca-cc*sb*sa,cc*cb]];
 }
-const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 function cameraPoint(x,y,scale){
  const u=x-view.x,v=view.y-y,r=Math.hypot(u,v),d=Math.min(projection.angle(r/scale),projection.limit);
  const f=r>0?Math.sin(d)/r:0;
@@ -3331,11 +3477,15 @@ let movedPast=false,down=null,dragged=false,downField=null,lastHover=0;
 function bendAt(x,y){
  if(!state.dest||searchFor||pickField)return null;
  const points=routePoints();
+ let nearest=14,markerIndex=-1;
  for(let i=0;i<points.length;i++){
   if(points[i].flyover&&!el("routeFixLayer").checked)continue;
   const q=projected(points[i].point);
-  if(q&&Math.hypot(x-q[0],y-q[1])<14)return points[i].flyover?{index:i-1,move:true}:null;
+  if(!q)continue;
+  const d=Math.hypot(x-q[0],y-q[1]);
+  if(d<nearest){nearest=d;markerIndex=i}
  }
+ if(markerIndex>=0)return points[markerIndex].flyover?{index:markerIndex-1,move:true}:null;
  let best=8,index=-1;
  for(const [[a,b],[c,d],i] of routeSegments){
   const dx=c-a,dy=d-b;
@@ -3401,8 +3551,10 @@ function finishPointer(e,cancel){
  const handle=bend;bend=null;
  if(handle&&dragged&&!cancel&&handle.place){
   const stops=state.stops.slice();
+  if(handle.move&&stops[handle.index].automatic)omittedFixes.add(stops[handle.index].code);
   stops.splice(handle.index,handle.move?1:0,handle.place);
-  state.stops=stops;fuelMessage="";showRoute();drawLater(false);
+  if(!autoRouting())autoPreference=false;
+  state.stops=stops;fuelMessage="";rebuildWaypoints();showRoute();drawLater(false);
  }else if(handle?.move&&!movedPast&&!cancel){
   openSearch("fix:"+handle.index);
  }else if(!cancel&&!movedPast){

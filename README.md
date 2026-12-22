@@ -6,7 +6,7 @@ Compare eight aircraft and explore routes with waypoints, landings and fuel stop
 
 **[Open the map](https://hepper85.github.io/aircraft-range-map/)** · [Offline download](https://github.com/Hepper85/aircraft-range-map/archive/refs/heads/main.zip) · [Route planner](#route-planner) · [Aircraft](#aircraft)
 
-![Daher TBM 960 and Pilatus PC-12 compared on a flight from Esbjerg to Copenhagen via the ABINO and ODDON waypoints.](docs/aircraft-range-map.webp)
+![Daher TBM 960 and Pilatus PC-12 compared on a flight from Esbjerg to Copenhagen via the automatically selected NAVDA and DOBEL waypoints.](docs/aircraft-range-map.webp)
 
 </div>
 
@@ -17,14 +17,16 @@ Unzip the [download](https://github.com/Hepper85/aircraft-range-map/archive/refs
 1. **Pick a departure.** Click the globe or search by city, airport, ICAO or IATA code, or coordinates.
 2. **Choose an aircraft.** Adjust the available load and cruise settings. On a phone, open **Settings** first.
 3. **Compare ranges.** The solid outline belongs to the first aircraft. Long dashes show the second aircraft’s range. The smaller time rings apply to the first aircraft.
-4. **Plan a route.** Select **Plan route** and enter a destination or paste `EKEB ABINO ODDON EKCH` and press Enter. [Open this route on the map](https://hepper85.github.io/aircraft-range-map/?route=EKEB+ABINO+ODDON+EKCH) to see both waypoints between Esbjerg and Copenhagen.
+4. **Plan a route.** Turn on **Waypoints**, select **Plan route** and enter a destination or two airport codes such as `EKEB EKCH`. [Try automatic waypoints from Esbjerg to Copenhagen](https://hepper85.github.io/aircraft-range-map/?route=EKEB+EKCH).
 
 ## Route planner
 
 ### Waypoints and landings
 
+- **Auto waypoints** follows the **Waypoints** map switch by default. Change the checkbox in the destination search or itinerary to control routing independently for that trip. Turn it off to remove only automatic flyovers. Pasting an explicit sequence such as `EKEB ABINO ODDON EKCH` keeps that exact route unless you turn auto routing on.
+- **How fixes are chosen:** The planner looks for real, named fixes and navaids near the great-circle track between consecutive required points. It favors five-letter fixes, even spacing and small detours. It adds up to 16 fixes per segment, limits the added distance to 3%, and flies direct across gaps or on segments shorter than 12 NM. The itinerary shows the number of automatic fixes and extra distance. These estimates do not follow or validate published airways, procedures or airspace restrictions.
 - **Add waypoint** inserts a flyover before the destination. Enter a waypoint or navaid identifier, multiple codes such as `ABINO ODDON`, or a custom position such as `WP1 55.40, 8.20`. Flyovers do not reset range. When a code has several matches, check the positions and select one. A sequence with missing or ambiguous codes is rejected as a whole.
-- **Waypoints** at the bottom of the map shows or hides fixes and navaids across the visible map. In the globe menu, set **Waypoint density** to **Low**, **Normal** or **High**. Zoom in to separate crowded labels. **Choose on map** temporarily shows fixes unless you have set the switch yourself. To hide the turquoise markers and labels on your planned route, uncheck **Route waypoint markers** in the globe menu. Visibility changes leave the route, distance and fuel calculations intact.
+- **Waypoint density** in the globe menu controls label spacing only. Automatic routing searches the full offline index regardless of zoom. Zoom in to separate crowded markers, or uncheck **Route waypoint markers** to hide them. **Choose on map** temporarily shows nearby fixes unless you have set the map switch yourself.
 - **Drag a route line** to insert a waypoint. Drag a turquoise diamond to move it. Dropping on a named fix uses its position; dropping elsewhere creates a custom coordinate.
 - **Add stop** inserts a landing. Open the leg count to edit, reorder or remove points. Each segment shows its distance, initial true course (°T) and estimated flight time. An entire flight between landings counts as one leg.
 
@@ -44,7 +46,7 @@ For example, a **1,000 NM** range at **300 kt** with **30 minutes** of extra res
 **Try it:** Leave the departure at Esbjerg (`EKEB`), choose **Vision Jet**, select **Plan route** and enter `KJFK`. The direct leg exceeds the aircraft’s range. Select **Fuel stops** to see a possible chain of shorter legs.
 
 - **Runways** filters airport searches, map labels and suggested stops. Set a minimum length in feet or meters and a surface. Both criteria must match the same runway. Physical length is not the available landing distance.
-- **Fuel stops** keeps manual stops and waypoints in order and looks for scheduled-service airports on each one-way leg beyond the adjusted range. It uses paved runways by default, prioritizes fewer stops and rejects proposed detours above 50%. Run it again after changing aircraft, reserve or filters. In round-trip mode, existing stops are retained without refueling and new suggestions are disabled.
+- **Fuel stops** keeps manual stops and waypoints in order and looks for scheduled-service airports on each one-way leg beyond the adjusted range. It then recalculates automatic flyovers between stops and drops optional detours as needed to stay within range. It uses paved runways by default, prioritizes fewer stops and rejects proposed detours above 50%. Run it again after changing aircraft, reserve or filters. In round-trip mode, existing stops are retained without refueling and new suggestions are disabled.
 - **Fit route** closes the itinerary and frames the route. Red dashes mark legs beyond the first aircraft’s range or, on a round trip, where the cumulative outbound distance exceeds the return radius. Time rings show outbound time. Total time excludes ground stops.
 
 > **Fuel availability is unverified.** Suggestions are based on distance, scheduled service and runway data. They do not confirm fuel, airport access or operational suitability.
