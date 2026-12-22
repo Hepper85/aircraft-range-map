@@ -2,11 +2,11 @@
 
 # Aircraft Range Map
 
-Compare seven aircraft, filter airports by runway and explore multi-stop routes on an interactive globe.
+Compare eight aircraft, filter airports by runway and explore multi-stop routes on an interactive globe.
 
 **[Open the map](https://hepper85.github.io/aircraft-range-map/)** · [Offline download](https://github.com/Hepper85/aircraft-range-map/archive/refs/heads/main.zip) · [Route planner](#route-planner) · [Aircraft](#aircraft)
 
-![Cirrus G3 Vision Jet: a four-leg route from Esbjerg to New York, with three suggested stops and a range check for each leg.](docs/aircraft-range-map.webp)
+![Daher TBM 960 and Pilatus PC-12 compared on a route from Esbjerg to New York with suggested stops in Keflavík and Goose Bay.](docs/aircraft-range-map.webp)
 
 </div>
 
@@ -46,12 +46,25 @@ For example, a **1,000 NM** range at **300 kt** with **30 minutes** of extra res
 | Manufacturer | Models | Range inputs |
 | --- | --- | --- |
 | Pilatus | PC-12 · PC-24 | Passengers, cargo and cruise profile |
+| Daher | TBM 960 | Three cruise profiles at FL310 with a 45-minute reserve included |
 | Cessna | Citation CJ3 Gen3 · CJ4 Gen3 | Total occupants at high-speed cruise, or ferry range |
 | Embraer | Phenom 100EX · 300EV | Fixed reference loads; adjustable speed for time estimates |
 | Cirrus | G3 Vision Jet (SF50) | 1,275 NM maximum range at 55% power; adjustable speed for time estimates |
 | Custom | Your own aircraft | Range and optional cruise speed |
 
 The Vision Jet’s maximum cruise speed of 317 kt and its maximum range describe different power settings. The speed slider changes flight times and the extra reserve estimate, not the published range.
+
+### Daher TBM 960
+
+| Cruise profile | True airspeed | One-way range |
+| --- | ---: | ---: |
+| Long range (default) | 252 kt | 1,730 NM |
+| Recommended | 290 kt | 1,585 NM |
+| High speed | 326 kt | 1,440 NM |
+
+[Daher’s figures](https://www.tbm.aero/page/tbm960) assume full fuel, one pilot, maximum takeoff weight, standard conditions and no wind at 31,000 ft. All three profiles already include a 45-minute reserve. **Extra fuel reserve** subtracts an additional allowance at the selected speed. The aircraft’s maximum of 330 kt is quoted at 28,000 ft.
+
+Select **TBM 960** and turn on **Compare** to see it alongside the PC-12. The selected TBM profile also applies when it is the second aircraft.
 
 ## Map views
 
@@ -69,7 +82,7 @@ All three views use the same great-circle calculations. The map switches to the 
 
 ## Data and assumptions
 
-Range figures come from Pilatus, Textron Aviation, Embraer and [Cirrus](https://cirrusaircraft.com/aircraft/vision-jet/). Geography and terrain come from [Natural Earth](https://www.naturalearthdata.com/) and [World Atlas](https://github.com/topojson/world-atlas). Open **About the calculations** in the app for the sources, assumptions and third-party licenses.
+Range figures come from Pilatus, [Daher](https://www.tbm.aero/page/tbm960), Textron Aviation, Embraer and [Cirrus](https://cirrusaircraft.com/aircraft/vision-jet/). Geography and terrain come from [Natural Earth](https://www.naturalearthdata.com/) and [World Atlas](https://github.com/topojson/world-atlas). Open **About the calculations** in the app for the sources, assumptions and third-party licenses.
 
 The [OurAirports](https://ourairports.com/data/) runway snapshot includes 35,906 runways at 30,429 airports. Airports without matching data are omitted when filtering. To refresh the embedded index, download `airports.csv` and `runways.csv` from OurAirports and run `python3 tools/update_runways.py airports.csv runways.csv`. The script uses the Python standard library. The map itself runs entirely in the browser.
 
