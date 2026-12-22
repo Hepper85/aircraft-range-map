@@ -2,11 +2,11 @@
 
 # Aircraft Range Map
 
-Compare six aircraft on an interactive globe and see which destinations are within reach.
+Compare seven aircraft, filter airports by runway and explore multi-stop routes on an interactive globe.
 
-**[Download the offline map](https://github.com/Hepper85/aircraft-range-map/archive/refs/heads/main.zip)** · [Quick start](#quick-start) · [Aircraft](#aircraft) · [Map views](#map-views)
+**[Open the map](https://hepper85.github.io/aircraft-range-map/)** · [Offline download](https://github.com/Hepper85/aircraft-range-map/archive/refs/heads/main.zip) · [Route planner](#route-planner) · [Aircraft](#aircraft)
 
-![Range comparison from Esbjerg: the Pilatus PC-24 reaches 2,123 NM and the PC-12 reaches 1,850 NM in the selected configuration.](docs/aircraft-range-map.webp)
+![Cirrus G3 Vision Jet: a four-leg route from Esbjerg to New York, with three suggested stops and a range check for each leg.](docs/aircraft-range-map.webp)
 
 </div>
 
@@ -17,9 +17,18 @@ Unzip the [download](https://github.com/Hepper85/aircraft-range-map/archive/refs
 1. **Pick a departure.** Click the globe or search by city, airport, ICAO or IATA code, or coordinates.
 2. **Choose an aircraft.** Adjust the available load and cruise settings. On a phone, open **Settings** first.
 3. **Compare ranges.** The solid outline belongs to the first aircraft. Long dashes show the second aircraft’s range. The smaller time rings apply to the first aircraft.
-4. **Measure a route.** Select **Measure distance** and enter a destination to see the great-circle distance and range margin.
+4. **Plan a route.** Select **Plan route** and enter a destination. Open the leg count to view distances, estimated flight times and runway details.
 
-**Try it:** Leave the departure at Esbjerg (`EKEB`), select the PC-24 and turn on **Compare**. Add four passengers and watch the two outlines move. Then measure the route to Reykjavik (`BIRK`).
+## Route planner
+
+**Try it:** Leave the departure at Esbjerg (`EKEB`), choose **Vision Jet**, select **Plan route** and enter `KJFK`. The direct leg exceeds the aircraft’s range. Select **Fuel stops** to see a possible chain of shorter legs.
+
+- **Runways** filters airport searches, map labels and suggested stops. Set a minimum length in feet or meters and a surface. Both criteria must match the same runway. Physical length is not the available landing distance.
+- **Add stop** inserts a location before the destination. Select any row to change it, use the arrows to reorder stops, or reverse the entire route with the swap button.
+- **Fuel stops** keeps manual stops and looks for scheduled-service airports on each leg beyond range. It uses paved runways by default, prioritizes fewer stops and rejects proposed detours above 50%. Run it again after changing aircraft or filters.
+- **Fit route** closes the itinerary and frames the route. Red dashed segments exceed the first aircraft’s range. Each leg assumes a full range reset. Total time excludes ground stops.
+
+> **Fuel availability is unverified.** Suggestions are based on distance, scheduled service and runway data. They do not confirm fuel, airport access or operational suitability.
 
 ## Aircraft
 
@@ -28,7 +37,10 @@ Unzip the [download](https://github.com/Hepper85/aircraft-range-map/archive/refs
 | Pilatus | PC-12 · PC-24 | Passengers, cargo and cruise profile |
 | Cessna | Citation CJ3 Gen3 · CJ4 Gen3 | Total occupants at high-speed cruise, or ferry range |
 | Embraer | Phenom 100EX · 300EV | Fixed reference loads; adjustable speed for time estimates |
+| Cirrus | G3 Vision Jet (SF50) | 1,275 NM maximum range at 55% power; adjustable speed for time estimates |
 | Custom | Your own aircraft | Range and optional cruise speed |
+
+The Vision Jet’s maximum cruise speed of 317 kt and its maximum range describe different power settings. The speed slider changes flight times, not range.
 
 ## Map views
 
@@ -46,6 +58,8 @@ All three views use the same great-circle calculations. The map switches to the 
 
 ## Data and assumptions
 
-Range figures come from Pilatus, Textron Aviation and Embraer. Geography and terrain come from [Natural Earth](https://www.naturalearthdata.com/) and [World Atlas](https://github.com/topojson/world-atlas); airport data comes from [OurAirports](https://ourairports.com/data/). Open **About the calculations** in the app for the source links, assumptions and third-party licenses.
+Range figures come from Pilatus, Textron Aviation, Embraer and [Cirrus](https://cirrusaircraft.com/aircraft/vision-jet/). Geography and terrain come from [Natural Earth](https://www.naturalearthdata.com/) and [World Atlas](https://github.com/topojson/world-atlas). Open **About the calculations** in the app for the sources, assumptions and third-party licenses.
+
+The [OurAirports](https://ourairports.com/data/) runway snapshot includes 35,906 runways at 30,429 airports. Airports without matching data are omitted when filtering. To refresh the embedded index, download `airports.csv` and `runways.csv` from OurAirports and run `python3 tools/update_runways.py airports.csv runways.csv`. The script uses the Python standard library. The map itself runs entirely in the browser.
 
 > **For reference only.** The map does not account for actual weather, routing or runway suitability. Do not use it for flight planning or navigation.
