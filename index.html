@@ -147,9 +147,9 @@ footer p{flex-basis:100%;font-size:11.2px;color:#62738b;line-height:1.5;margin-t
 .light #route:not(.out) #routeStat:before{background:#04a580}
 #routeDetail{font-size:12.5px;margin-top:6px}
 #toast{position:absolute;bottom:calc(var(--edge) + 52px);left:50%;transform:translateX(-50%);font-size:13px;font-weight:530;line-height:1.45;text-align:center;padding:11px 16px;max-width:90%;width:max-content;color:var(--fg);pointer-events:none;z-index:4}
-#about{position:fixed;inset:0;padding:0;border:none;max-height:85dvh;width:min(548px,92vw);border-radius:20px;color:var(--ink);box-shadow:0 18px 90px #0004}
-#about[open]{display:flex;flex-direction:column}
-#about::backdrop{background:#04112596;backdrop-filter:blur(3px)}
+dialog{position:fixed;inset:0;padding:0;border:none;max-height:85dvh;width:min(548px,92vw);border-radius:20px;color:var(--ink);box-shadow:0 18px 90px #0004}
+dialog[open]{display:flex;flex-direction:column}
+dialog::backdrop{background:#04112596;backdrop-filter:blur(3px)}
 .dialogTitle{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--bd);padding:17px 20px 17px 26px}
 .dialogTitle h2{font-size:20px;letter-spacing:-.03em}
 .scroll{overflow:auto;overscroll-behavior:contain;padding:22px 26px 26px;font-size:13.6px;line-height:1.6;color:#415a75}
@@ -797,11 +797,37 @@ noscript{position:fixed;inset:0;background:#fff;text-align:center;padding-top:40
  #route{padding:8px 9px}
  #panel.expanded~#map.measuring #tools{display:none}
 }
+#route{display:flex;align-items:center;gap:15px}
+#routeSummary{min-width:0;overflow-wrap:anywhere}
+#routeStat:before{flex:none}
+#copyTools{pointer-events:auto;display:flex;flex:none;border:1px solid var(--st);border-radius:9px;background:var(--hover)}
+#copyTools button{height:36px;font-size:12px;font-weight:620;gap:6px;border-radius:8px;padding:0 10px}
+#copyTools button:hover{background:#629ffe35}
+#copyTools svg{width:16px;height:16px}
+#copyTools #exportRoute{border-left:1px solid var(--st);border-radius:0 8px 8px 0;padding:0 8px}
+#routeExport{width:min(660px,94vw);max-height:92dvh}
+#routeExport .scroll{padding:16px 20px 20px}
+#routeExport label{display:flex;align-items:center;gap:10px;font-weight:600}
+#exportFormat,#exportPreview{color:var(--ink);border:1px solid #bdcce0;border-radius:9px;background:#f6f9fd;padding:8px}
+#exportFormat{font:inherit;flex:1;min-width:0}
+#exportPreview{display:block;width:100%;height:clamp(110px,44dvh,460px);margin:12px 0;resize:vertical;font:13px/1.6 ui-monospace,monospace;user-select:text;-webkit-user-select:text}
+#exportStatus{font-size:12px;line-height:1.4;margin-bottom:12px}
+#routeExport .actions{display:flex;justify-content:flex-end;gap:8px}
+#routeExport .actions button{font-weight:600;border-radius:9px;background:#eaf3ff;color:#1059c3;padding:10px 16px}
+#routeExport #copyPreview{background:var(--blue);color:white}
+@media(max-width:520px),(min-width:761px) and (max-width:870px){
+ #route{gap:8px}
+ #copyTools button{padding:0 8px}
+ #copyRoute span{display:none}
+ #routeExport .scroll{padding:12px}
+ #exportFormat{font-size:16px}
+}
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
 <symbol id="i-undo" viewBox="0 0 24 24"><path d="M3 4v6h6M3.3 10a9 9 0 1 1 1.85 8.1"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15.5 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v9.5a2 2 0 0 0 2 2h1"/></symbol>
 <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.4" stroke-width="2.3"/></symbol>
 <symbol id="i-up" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></symbol>
 <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
@@ -1351,7 +1377,13 @@ noscript{position:fixed;inset:0;background:#fff;text-align:center;padding-top:40
    <p>Zoom in for more identifiers. Select one to add it to an active route.</p>
   </div>
  </div>
- <div id="route" role="status" hidden><div id="routeStat"></div><div id="routeDetail"></div><div id="altDetail" hidden></div><div id="filterWarning" hidden></div><div id="fuelStatus" hidden>Suggested stops · Fuel unverified</div></div>
+ <div id="route" hidden>
+  <div id="routeSummary" role="status"><div id="routeStat"></div><div id="routeDetail"></div><div id="altDetail" hidden></div><div id="filterWarning" hidden></div><div id="fuelStatus" hidden>Suggested stops · Fuel unverified</div></div>
+  <div id="copyTools">
+   <button id="copyRoute" aria-label="Copy route" title="Copy route and flight timeline"><svg aria-hidden="true"><use href="#i-copy"/></svg><span>Copy route</span></button>
+   <button id="exportRoute" aria-label="More route export options" title="Preview, copy or save as text or JSON" aria-haspopup="dialog" aria-controls="routeExport"><svg aria-hidden="true"><use href="#i-up"/></svg></button>
+  </div>
+ </div>
  <div id="mapFooter">
   <button id="rings" aria-label="Time rings" role="switch" aria-checked="true" title="Show or hide a ring for each hour of flight"><svg><use href="#i-rings"/></svg><span>Time rings</span><i></i></button>
   <button id="waypoints" role="switch" aria-checked="false" title="Show or hide nearby waypoints and navaids"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 22 20H2Z"/><circle cx="12" cy="14" r="1.5" fill="currentColor"/></svg><span>Waypoints</span><i></i></button>
@@ -1369,6 +1401,15 @@ noscript{position:fixed;inset:0;background:#fff;text-align:center;padding-top:40
  </div>
  <div id="toast" role="status" hidden></div>
 </section>
+<dialog id="routeExport" aria-labelledby="exportTitle">
+ <div class="dialogTitle"><h2 id="exportTitle">Export route</h2><button class="iconbtn" id="closeExport" aria-label="Close"><svg><use href="#i-close"/></svg></button></div>
+ <div class="scroll">
+  <label>Format<select id="exportFormat"><option value="brief">Route brief</option><option value="line">Route only</option><option value="json">JSON</option></select></label>
+  <textarea id="exportPreview" aria-label="Route preview" readonly spellcheck="false"></textarea>
+  <p id="exportStatus" role="status"></p>
+  <div class="actions"><button id="saveRoute">Save file</button><button id="copyPreview"><svg aria-hidden="true"><use href="#i-copy"/></svg>Copy</button></div>
+ </div>
+</dialog>
 </main>
 <dialog id="about" aria-labelledby="aboutTitle">
  <div class="dialogTitle"><h2 id="aboutTitle">About the range map</h2><button class="iconbtn" id="closeInfo" aria-label="Close"><svg><use href="#i-close"/></svg></button></div>
@@ -1377,6 +1418,7 @@ noscript{position:fixed;inset:0;background:#fff;text-align:center;padding-top:40
  <h3>Using the map</h3>
  <p>Choose an airport, city or point on the map as your departure. Search by name, ICAO or IATA code, or coordinates such as <b>55.526, 8.553</b>. Drag to move the map. Zoom with the mouse wheel, two fingers or the + and − buttons.</p>
   <p>Select <b>Plan route</b> and choose a destination. Click the map to change it. Use <b>Add stop</b> to insert a landing before the destination. Open the leg count to change, reorder or remove points. The swap button reverses the whole route.</p>
+  <p>Use <b>Copy route</b> beside the total distance to copy a route brief. The arrow opens a preview where you can copy or save the brief, the route sequence alone or JSON. Times are cumulative airborne estimates from departure, excluding time on the ground.</p>
   <h3>Waypoints and navaids</h3>
   <p>Turn on <b>Waypoints</b>, select <b>Plan route</b> and enter <b>EKEB EKCH</b>. <b>Auto waypoints</b> picks named fixes near the direct track between your stops. Gaps without suitable fixes stay direct. These are geometric estimates, not validated IFR routes.</p>
   <p>Use <b>Auto waypoints</b> in the destination search or itinerary to override the map switch for this trip. Turning it off removes only automatic flyovers. Pasted routes with explicit waypoints keep your exact sequence until you enable automatic routing.</p>
@@ -2374,10 +2416,128 @@ function renderTrip(legs){
  });
 }
 function flightTime(km,id=state.model){
- const mins=Math.round(km/speed(id)*60);
- if(mins===0&&km>0)return "under 1 min";
- return (mins>=60?Math.floor(mins/60)+" h ":"")+(mins%60||mins<60?mins%60+" min":"");
+ return duration(Math.round(km/speed(id)*60),km>0);
 }
+function duration(mins,positive){
+ if(mins===null)return "unavailable";
+ if(mins===0&&positive)return "under 1 min";
+ return ((mins>=60?Math.floor(mins/60)+" h ":"")+(mins%60||mins<60?mins%60+" min":"")).trim();
+}
+
+// Build exports from the actual route, including hidden markers and the
+// return journey. Compute elapsed time from unrounded cumulative distances.
+function routeExportData(){
+ const outbound=routePoints(),legs=routeLegs(outbound),round=state.roundTrip;
+ const points=round?outbound.concat(outbound.slice(0,-1).reverse()):outbound;
+ const total=legs[legs.length-1].outbound*tripFactor();
+ const required=Math.max(...legs.map(l=>l.required))*tripFactor();
+ const distance=km=>({nm:+(km/NM).toFixed(3),km:+km.toFixed(3)});
+ const minutes=(km,id=state.model)=>speed(id)?Math.round(60*km/speed(id)):null;
+ function aircraft(id){
+  const name=id===state.model?planeLabel():fleet[id].name||"Pilatus "+id;
+  const profile=id==="own"?"Custom":isTBM(id)?referenceData(id).label+" at FL310 (45 min reserve included)":
+   id==="SF50"?"Maximum range at 55% power":isPh(id)?"Long-range cruise":isFerry(id)?"Ferry":
+   isCJ(id)||state.profile==="HighSpeedCruise"?"High-speed cruise":"Long-range cruise";
+  const load=id==="own"||id==="SF50"?null:isFerry(id)?"No passengers or cargo":isTBM(id)?"1 pilot":
+   isPh(id)?"1 pilot, "+(fleet[id].people-1)+" passengers":
+   state.crew+" pilot"+(state.crew===1?"":"s")+", "+state.pax+" passenger"+(state.pax===1?"":"s")+(isCJ(id)?"":", "+massLabel(state.cargo)+" cargo");
+  const kmh=speed(id),available=rangeKm(id)*tripFactor(),known=baseKm(id)>0;
+  return {name,profile,load,speed:kmh?{kt:+(kmh/NM).toFixed(2),kmh:+kmh.toFixed(2)}:null,
+   extraReserveMinutes:kmh?state.reserveMinutes:null,availableRange:known?distance(available):null,
+   withinRange:known?!beyond(required/tripFactor(),id):null,rangeMargin:known?distance(available-required):null,
+   airborneMinutes:minutes(total,id)};
+ }
+ const timeline=round?routeLegs(points):legs;
+ const events=points.map((p,i)=>{
+  const leg=timeline[i-1],km=leg?.outbound||0;
+  const event=!i?"Departure":i===points.length-1?"Arrival":p.flyover?"Flyover":
+   round?(i===outbound.length-1?"Turnaround":"Landing"):p.suggested?"Suggested fuel stop":"Landing";
+  return {event,code:p.code||null,name:p.name,latitude:+p.point[1].toFixed(6),longitude:+p.point[0].toFixed(6),
+   ...(p.type==="port"?{airport:p.detail,runway:runwayLabel(p),matchesFilters:airportAllowed(p.index)}:{}),
+   ...(p.flyover?{automatic:!!p.automatic,source:p.source||"Custom"}:{}),
+   ...(p.suggested?{suggested:true}:{}),
+   segment:leg?{distance:distance(leg.km),initialTrack:trackLabel(leg.from.point,p.point)||null,airborneMinutes:minutes(leg.km)}:null,
+   cumulativeDistance:distance(km),elapsedAirborneMinutes:minutes(km)};
+ });
+ const notes=["Great-circle distances. Times use constant speed and exclude wind, climb, descent and ground time."];
+ if(round)notes.push("Return via the same points without refueling.");
+ else if(state.stops.some(p=>!p.flyover))notes.push("Full range assumed after each intermediate landing. Fuel availability unverified.");
+ notes.push("For reference only. Airways, procedures and airspace are not validated.");
+ return {trip:round?"Round trip":"One way",route:events.map(p=>p.code||p.name).join(" → "),
+  autoWaypoints:autoRouting(),runwayFilters:{minimumFeet:filter.ft,surface:filter.surface||null},
+  distance:distance(total),requiredRange:distance(required),aircraft:aircraft(state.model),
+  ...(showBoth()?{comparison:aircraft(other())}:{}),events,notes};
+}
+function routeBrief(plan){
+ const length=d=>fmt(metric()?d.km:d.nm)+" "+primaryUnit();
+ const clock=m=>"T+"+String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
+ const lines=["# Route brief — "+plan.trip,plan.route,
+  "Distance: "+fmt(plan.distance.nm)+" NM / "+fmt(plan.distance.km)+" km",
+  "Estimated airborne time: "+duration(plan.aircraft.airborneMinutes,plan.distance.km>0)];
+ function describe(a,label){
+  lines.push("",label+": "+a.name+" · "+a.profile);
+  if(a.load)lines.push("Load: "+a.load);
+  if(a.speed)lines.push("Speed for timing: "+fmt(a.speed.kt)+" kt / "+fmt(a.speed.kmh)+" km/h · Extra reserve: "+a.extraReserveMinutes+" min");
+  if(!a.availableRange)lines.push("Range: unknown");
+  else lines.push("Range: "+length(a.availableRange)+" available, "+length(plan.requiredRange)+" required"+
+   (state.roundTrip?" for the whole trip":state.stops.some(p=>!p.flyover)?" for the longest flight between landings":"")+
+   (a.withinRange?" · Within range":" · OUT OF RANGE")+" (margin: "+length(a.rangeMargin)+")");
+ }
+ describe(plan.aircraft,"Aircraft");
+ if(plan.comparison){
+  describe(plan.comparison,"Comparison");
+  lines.push("Comparison airborne time: "+duration(plan.comparison.airborneMinutes,plan.distance.km>0));
+ }
+ if(filtering())lines.push("Runway filters: "+[filter.ft?lengthText(filter.ft)+" minimum":"",filter.surface].filter(Boolean).join(" · "));
+ lines.push("","## Itinerary — "+plan.aircraft.name+(plan.aircraft.speed?" · elapsed airborne time (hh:mm)":""));
+ for(const [i,p] of plan.events.entries()){
+  const prefix=p.elapsedAirborneMinutes===null?(i+1)+". ":clock(p.elapsedAirborneMinutes)+" | ";
+  const name=p.code?p.code+" · "+p.name:p.name;
+  const type=p.automatic?"Automatic flyover":p.event;
+  lines.push(prefix+type+": "+name+" ("+p.latitude+", "+p.longitude+")");
+  if(p.segment){
+   const s=p.segment;
+   lines.push("  From previous: "+[length(s.distance),s.initialTrack,s.airborneMinutes===null?null:duration(s.airborneMinutes,s.distance.km>0)].filter(Boolean).join(" · "));
+  }
+  if(p.airport)lines.push("  "+p.airport+" · "+p.runway+(p.matchesFilters?"":" · Outside runway filters"));
+ }
+ lines.push("","°T = initial true course. Coordinates: latitude, longitude.",...plan.notes);
+ return lines.join("\n");
+}
+function exportText(format){
+ const plan=routeExportData();
+ return format==="json"?JSON.stringify(plan,null,2):format==="line"?plan.route:routeBrief(plan);
+}
+const exportDialog=el("routeExport"),preview=el("exportPreview");
+function previewRoute(format){
+ el("exportFormat").value=format;
+ preview.value=exportText(format);preview.scrollTop=0;
+ text("exportStatus",format==="line"?"Sequence only. Stop types and times are in the route brief.":format==="json"?"Structured route data with coordinates and distances in NM and km.":"Plain text with aircraft details, stops and an airborne timeline.");
+ if(!exportDialog.open)exportDialog.showModal();
+}
+async function copyRoute(value){
+ try{
+  await navigator.clipboard.writeText(value);
+  if(exportDialog.open)text("exportStatus","Copied to clipboard.");
+  else notifyUser("Route brief copied");
+ }catch{
+  // Local files and some embedded browsers may block clipboard writes.
+  if(!exportDialog.open)previewRoute("brief");
+  preview.value=value;preview.focus();preview.select();
+  text("exportStatus","Automatic copy unavailable. Copy the selected text with Ctrl+C, ⌘C or your device’s Copy command.");
+ }
+}
+el("copyRoute").onclick=()=>copyRoute(exportText("brief"));
+el("exportRoute").onclick=()=>previewRoute("brief");
+el("exportFormat").onchange=e=>previewRoute(e.target.value);
+el("copyPreview").onclick=()=>copyRoute(preview.value);
+el("closeExport").onclick=()=>exportDialog.close();
+el("saveRoute").onclick=()=>{
+ const json=el("exportFormat").value==="json",link=document.createElement("a");
+ link.href=URL.createObjectURL(new Blob([preview.value],{type:(json?"application/json":"text/plain")+";charset=utf-8"}));
+ link.download=[state.origin.code||"departure",state.dest.code||"destination",state.roundTrip?"return":"route"].join("-")+(json?".json":".txt");
+ link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+};
 function notifyUser(msg){clearTimeout(toastId);text("toast",msg);hide("toast",false);toastId=setTimeout(()=>hide("toast",true),3200)}
 function icon(name){return '<svg aria-hidden="true"><use href="#i-'+name+'"/></svg>'}
 function changeIcon(id,name,title){
@@ -3593,7 +3753,7 @@ el("full").onclick=async()=>{
 };
 document.addEventListener("fullscreenchange",fullUI);
 document.addEventListener("keydown",e=>{
- if(el("about").open||e.metaKey||e.ctrlKey||e.altKey)return;
+ if(el("about").open||exportDialog.open||e.metaKey||e.ctrlKey||e.altKey)return;
  const k=e.key;
  if(k==="Escape"){
   if(!el("mapOptions").hidden){showMapOptions(false);el("projectionBtn").focus({preventScroll:true})}

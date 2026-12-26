@@ -18,8 +18,19 @@ Unzip the [download](https://github.com/Hepper85/aircraft-range-map/archive/refs
 2. **Choose an aircraft.** Adjust the available load and cruise settings. On a phone, open **Settings** first.
 3. **Compare ranges.** The solid outline belongs to the first aircraft. Long dashes show the second aircraft’s range. The smaller time rings apply to the first aircraft.
 4. **Plan a route.** Turn on **Waypoints**, select **Plan route** and enter a destination or two airport codes such as `EKEB EKCH`. [Try automatic waypoints from Esbjerg to Copenhagen](https://hepper85.github.io/aircraft-range-map/?route=EKEB+EKCH).
+5. **Copy the trip.** Select **Copy route** beside the total distance to paste a route brief into notes, a manuscript or an AI assistant.
 
 ## Route planner
+
+### Copy or export a route
+
+**Copy route** copies the current plan in one click, even with the itinerary collapsed. The arrow beside it opens a preview. Choose a format, then **Copy** or **Save file**:
+
+- **Route brief** (`.txt`): aircraft and load, cruise speed, reserve, range check, comparison if enabled, and an ordered timeline with coordinates, distances, initial true courses and runway details.
+- **Route only** (`.txt`): a single line such as `EKEB → NAVDA → DOBEL → EKCH`.
+- **JSON** (`.json`): structured data including the full sequence of events, coordinates, distances in NM and km, and airborne minutes. Unavailable times are `null`.
+
+The timeline distinguishes flyovers, landings and suggested fuel stops. Round trips include the return in reverse order with new courses. `T+01:15` means 75 minutes in the air since departure. Add ground time separately. The map only copies or downloads locally. If clipboard access is blocked, copy the selected text from the preview.
 
 ### Waypoints and landings
 
